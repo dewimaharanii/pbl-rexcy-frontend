@@ -6,9 +6,9 @@ import 'dart:typed_data';
 
 class MitraApiService {
   // FIX: Gunakan localhost agar tidak kena blokir CORS saat run di Chrome
-  static const String baseUrl      = 'http://localhost:8000/api/produsen';
-  static const String mitraBaseUrl = 'http://localhost:8000/api/mitra';
-  static const String adminBaseUrl = 'http://localhost:8000/api/admin';
+  static const String baseUrl      = 'http://192.168.1.16:8000/api/produsen';
+  static const String mitraBaseUrl = 'http://192.168.1.16:8000/api/mitra';
+  static const String adminBaseUrl = 'http://192.168.1.16:8000/api/admin';
 
   // ── TOKEN PRODUSEN ─────────────────────────────────────────
   static Future<void> saveToken(String token) async {

@@ -59,8 +59,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
       backgroundColor: AppColors.bgPage,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFDFDFD),
-        elevation: 0.5,
+        backgroundColor: AppColors.white,
+        elevation: 0,
         automaticallyImplyLeading: false,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -69,21 +69,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF222222))),
+                    color: AppColors.textPrimary)),
             Text('Selamat datang, ${user?.name ?? 'Produsen'}',
-                style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
           ],
         ),
         toolbarHeight: 64,
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh, color: Colors.grey),
+            icon: const Icon(Icons.refresh, color: AppColors.textSecondary),
             onPressed: _loadData,
           ),
         ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(0.5),
-          child: Container(height: 0.5, color: const Color(0xFFE4E4E4)),
+          child: Container(height: 0.5, color: AppColors.divider),
         ),
       ),
       body: _isLoading

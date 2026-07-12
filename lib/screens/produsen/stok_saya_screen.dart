@@ -73,14 +73,14 @@ class _StokSayaScreenState extends State<StokSayaScreen> {
     return Scaffold(
       backgroundColor: AppColors.bgPage,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFDFDFD),
+        backgroundColor: AppColors.white,
         elevation: 0,
         automaticallyImplyLeading: false,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text('Stok Saya',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF222222))),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
             Text('Total: ${totalSeluruh.toStringAsFixed(0)} kg tersedia',
                 style: const TextStyle(fontSize: 11, color: Colors.grey)),
           ],
@@ -88,7 +88,7 @@ class _StokSayaScreenState extends State<StokSayaScreen> {
         toolbarHeight: 64,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(0.5),
-          child: Container(height: 0.5, color: const Color(0xFFE4E4E4)),
+          child: Container(height: 0.5, color: AppColors.divider),
         ),
       ),
       body: semuaProduk.isEmpty

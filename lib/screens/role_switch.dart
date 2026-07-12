@@ -64,8 +64,7 @@ class _RoleCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.bgCard,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.blue.withOpacity(0.3)),
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 8)],
+          border: Border.all(color: AppColors.borderCard, width: 0.5),
         ),
         child: Row(
           children: [

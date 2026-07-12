@@ -98,29 +98,38 @@ class _RiwayatTransaksiScreenState extends State<RiwayatTransaksiScreen>
     return Scaffold(
       backgroundColor: AppColors.bgPage,
       appBar: AppBar(
-        backgroundColor: AppColors.blue,
+        backgroundColor: AppColors.white,
         elevation: 0,
         automaticallyImplyLeading: false,
         title: const Text('Riwayat Transaksi',
-            style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+            style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh, color: Colors.white),
+            icon: const Icon(Icons.refresh, color: AppColors.iconGrey),
             onPressed: _loadData,
           ),
         ],
-        bottom: TabBar(
-          controller: _tabController,
-          indicatorColor: Colors.white,
-          indicatorWeight: 3,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white.withOpacity(0.6),
-          labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-          unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w400, fontSize: 13),
-          tabs: [
-            _tab('Pembelian',  Icons.shopping_bag_outlined, _pembelian.length),
-            _tab('Permintaan', Icons.send_outlined,          _permintaan.length),
-          ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(48.5),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TabBar(
+                controller: _tabController,
+                indicatorColor: AppColors.primary,
+                indicatorWeight: 3,
+                labelColor: AppColors.textPrimary,
+                unselectedLabelColor: AppColors.textSecondary,
+                labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w400, fontSize: 13),
+                tabs: [
+                  _tab('Pembelian',  Icons.shopping_bag_outlined, _pembelian.length),
+                  _tab('Permintaan', Icons.send_outlined,          _permintaan.length),
+                ],
+              ),
+              const SizedBox(height: 0.5, child: ColoredBox(color: AppColors.divider)),
+            ],
+          ),
         ),
       ),
       body: _isLoading
@@ -142,7 +151,7 @@ class _RiwayatTransaksiScreenState extends State<RiwayatTransaksiScreen>
                   emptyText:  'Belum ada riwayat permintaan',
                   emptyIcon:  Icons.send_outlined,
                   label:      'Permintaan',
-                  labelColor: const Color(0xFF7C5CBF),
+                  labelColor: AppColors.primary,
                   labelIcon:  Icons.send_outlined,
                   idKey:      'id_permintaan',
                 ),
@@ -163,11 +172,11 @@ class _RiwayatTransaksiScreenState extends State<RiwayatTransaksiScreen>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.3),
+                  color: AppColors.chipDefault,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text('$count',
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.chipDefaultText)),
               ),
             ],
           ],
@@ -235,7 +244,7 @@ class _RiwayatTransaksiScreenState extends State<RiwayatTransaksiScreen>
       decoration: BoxDecoration(
         color: AppColors.bgCard,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 4, offset: const Offset(0, 1))],
+        border: Border.all(color: AppColors.borderCard, width: 0.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

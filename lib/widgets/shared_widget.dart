@@ -7,8 +7,8 @@ Widget buildProdusenNav(BuildContext context, int activeIndex) {
   return BottomNavigationBar(
     currentIndex: activeIndex,
     type: BottomNavigationBarType.fixed,
-    selectedItemColor: const Color(0xFF1D9E75), // Warna hijau tema
-    unselectedItemColor: Colors.grey,
+    selectedItemColor: AppColors.primary,
+    unselectedItemColor: AppColors.iconGrey,
     selectedFontSize: 10,
     unselectedFontSize: 10,
     onTap: (index) {
@@ -215,7 +215,7 @@ class StokBarRow extends StatelessWidget {
           child: LinearProgressIndicator(
             value: ratio,
             minHeight: 6,
-            backgroundColor: const Color(0xFFEAEAEA),
+            backgroundColor: AppColors.divider,
             valueColor: AlwaysStoppedAnimation<Color>(barColor),
           ),
         ),
@@ -283,10 +283,11 @@ class OutlineButton2 extends StatelessWidget {
 PreferredSizeWidget buildAppBar(String title,
     {String? subtitle, bool showBack = false}) {
   return AppBar(
-    backgroundColor: const Color(0xFFFDFDFD),
+    backgroundColor: AppColors.white,
     elevation: 0,
+    scrolledUnderElevation: 0.5,
     automaticallyImplyLeading: showBack,
-    iconTheme: const IconThemeData(color: Color(0xFF222222)),
+    iconTheme: const IconThemeData(color: AppColors.textPrimary),
     title: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -294,16 +295,16 @@ PreferredSizeWidget buildAppBar(String title,
             style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF222222))),
+                color: AppColors.textPrimary)),
         if (subtitle != null)
           Text(subtitle,
-              style: const TextStyle(fontSize: 11, color: Colors.grey)),
+              style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
       ],
     ),
     toolbarHeight: subtitle != null ? 64 : 56,
     bottom: PreferredSize(
       preferredSize: const Size.fromHeight(0.5),
-      child: Container(height: 0.5, color: const Color(0xFFE4E4E4)),
+      child: Container(height: 0.5, color: AppColors.divider),
     ),
   );
 }

@@ -17,8 +17,8 @@ class _AdminPembayaranScreenState extends State<AdminPembayaranScreen> {
   String _errorMessage = ''; 
 
   // Sesuaikan dengan IP komputermu
-  final String baseUrl = 'http://localhost:8000/api'; 
-  final String storageUrl = 'http://localhost:8000/storage/';
+  final String baseUrl = 'http://192.168.1.16:8000/api'; 
+  final String storageUrl = 'http://192.168.1.16:8000/storage/';
 
   @override
   void initState() {
@@ -174,9 +174,12 @@ class _AdminPembayaranScreenState extends State<AdminPembayaranScreen> {
           }
 
           return Card(
-            elevation: 2,
+            elevation: 0,
             margin: const EdgeInsets.only(bottom: 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: const BorderSide(color: AppColors.borderCard, width: 0.5),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(

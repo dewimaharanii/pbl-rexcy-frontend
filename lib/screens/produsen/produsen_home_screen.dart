@@ -305,9 +305,7 @@ class _MenuCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.bgCard,
           borderRadius: BorderRadius.circular(12),
-          boxShadow: [BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 4)],
+          border: Border.all(color: AppColors.borderCard, width: 0.5),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

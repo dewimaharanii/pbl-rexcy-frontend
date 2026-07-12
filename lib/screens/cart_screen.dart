@@ -18,11 +18,12 @@ class CartScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.bgPrimary,
       appBar: AppBar(
-        backgroundColor: AppColors.blue,
+        backgroundColor: AppColors.white,
+        foregroundColor: AppColors.textPrimary,
         elevation: 0,
         automaticallyImplyLeading: false,
         // Logo saja, tanpa search icon
-        title: const AppLogo(height: 40, white: true),
+        title: const AppLogo(height: 40, white: false),
       ),
       body: cart.items.isEmpty
           ? const Center(
@@ -56,12 +57,7 @@ class CartScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: AppColors.bgCard,
                           borderRadius: BorderRadius.circular(12),
-                          boxShadow: [
-                            BoxShadow(
-                                color:
-                                    Colors.black.withOpacity(0.05),
-                                blurRadius: 4)
-                          ],
+                          border: Border.all(color: AppColors.borderCard, width: 0.5),
                         ),
                         child: Row(children: [
                           // Gambar
@@ -174,12 +170,7 @@ class CartScreen extends StatelessWidget {
                     color: AppColors.bgCard,
                     borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(20)),
-                    boxShadow: [
-                      BoxShadow(
-                          color: Colors.black.withOpacity(0.08),
-                          blurRadius: 8,
-                          offset: const Offset(0, -2))
-                    ],
+                    border: Border.all(color: AppColors.borderCard, width: 0.5),
                   ),
                   child: Column(children: [
                     Row(

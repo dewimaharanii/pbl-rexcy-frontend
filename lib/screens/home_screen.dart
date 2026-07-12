@@ -133,9 +133,6 @@ List<ProductModel> get _filtered {
                       color: AppColors.white,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: AppColors.divider),
-                      boxShadow: [BoxShadow(
-                          color: Colors.black.withOpacity(0.04),
-                          blurRadius: 4, offset: const Offset(0, 2))],
                     ),
                     child: Row(children: [
                       const SizedBox(width: 12),
@@ -280,9 +277,7 @@ class ProductCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.bgCard,
           borderRadius: BorderRadius.circular(12),
-          boxShadow: [BoxShadow(
-              color: Colors.black.withOpacity(0.06),
-              blurRadius: 6, offset: const Offset(0, 2))],
+          border: Border.all(color: AppColors.borderCard, width: 0.5),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -295,7 +290,7 @@ class ProductCard extends StatelessWidget {
                   width: double.infinity,
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Container(
-                    color: const Color(0xFFE8E0D5),
+                    color: AppColors.borderCard,
                     child: const Icon(Icons.set_meal, color: AppColors.iconGrey, size: 48),
                   ),
                 ),

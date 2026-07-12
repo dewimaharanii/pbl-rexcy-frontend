@@ -226,16 +226,21 @@ class _PencairanDanaScreenState extends State<PencairanDanaScreen> {
     return Scaffold(
       backgroundColor: AppColors.bgPage,
       appBar: AppBar(
-        backgroundColor: AppColors.blue,
+        backgroundColor: AppColors.white,
+        elevation: 0,
         title: const Text('Pencairan Dana',
-            style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+            style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh, color: Colors.white),
+            icon: const Icon(Icons.refresh, color: AppColors.iconGrey),
             onPressed: _loadData,
             tooltip: 'Refresh Data',
           ),
         ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(0.5),
+          child: Container(height: 0.5, color: AppColors.divider),
+        ),
       ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.blue,
@@ -273,7 +278,7 @@ class _PencairanDanaScreenState extends State<PencairanDanaScreen> {
                         child: Padding(
                           padding: const EdgeInsets.all(24.0),
                           child: Text(_errorMessage,
-                              style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                              style: const TextStyle(color: AppColors.deleteRed, fontWeight: FontWeight.bold),
                               textAlign: TextAlign.center),
                         ),
                       )
@@ -291,10 +296,13 @@ class _PencairanDanaScreenState extends State<PencairanDanaScreen> {
                                 final item = _riwayat[index];
                                 final info = _statusInfo(item['status']?.toString() ?? 'Menunggu');
 
-                                return Card(
-                                  elevation: 2,
+                                return Container(
                                   margin: const EdgeInsets.only(bottom: 16),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.bgCard,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: AppColors.borderCard, width: 0.5),
+                                  ),
                                   child: Padding(
                                     padding: const EdgeInsets.all(20),
                                     child: Column(

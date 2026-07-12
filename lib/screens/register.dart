@@ -174,7 +174,7 @@ Terima kasih.
         context: context,
         barrierDismissible: false,
         builder: (_) => AlertDialog(
-          backgroundColor: const Color(0xFFFDFDFD),
+          backgroundColor: AppColors.bgCard,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           title: const Text('Pendaftaran Diajukan!',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
@@ -183,7 +183,7 @@ Terima kasih.
             'Admin akan memverifikasi data kamu dan mengirimkan '
             'email serta password untuk login.\n\n'
             'Mohon tunggu konfirmasi dari admin.',
-            style: TextStyle(fontSize: 13, color: Colors.grey, height: 1.5),
+            style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.5),
           ),
           actions: [
             ElevatedButton(
@@ -351,9 +351,9 @@ Terima kasih.
                 const SizedBox(height: 6),
                 Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.bgCard,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFE0E0E0)),
+                    border: Border.all(color: AppColors.borderCard, width: 0.5),
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: DropdownButtonHideUnderline(
@@ -587,10 +587,10 @@ class _RoleCard extends StatelessWidget {
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
           decoration: BoxDecoration(
-            color: selected ? AppColors.successGreen.withOpacity(0.08) : Colors.white,
+            color: selected ? AppColors.successGreen.withOpacity(0.08) : AppColors.bgCard,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected ? AppColors.successGreen : const Color(0xFFE0E0E0),
+              color: selected ? AppColors.successGreen : AppColors.borderCard,
               width: selected ? 2 : 1,
             ),
           ),

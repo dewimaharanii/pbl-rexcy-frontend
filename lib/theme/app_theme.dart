@@ -1,143 +1,160 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  // ─── MITRA HILIR ──────────────────────────────────────────────
-  static const Color bgPrimary      = Color(0xFFFAF9F9);
-  static const Color bgSecondary    = Color(0xFFFFF7E8);
-  static const Color blue           = Color(0xFF5AACDD);
-  static const Color blueDark       = Color(0xFF3A8FBF);
-  static const Color blueLight      = Color(0xFFD6EEFA);
-  static const Color navBg          = Color(0xFFD6EEFA);
+  // ─── PRIMARY PALETTE (Unified) ────────────────────────────────
+  static const Color primary       = Color(0xFF5AACDD);
+  static const Color primaryDark   = Color(0xFF3A8FBF);
+  static const Color primaryLight  = Color(0xFFD6EEFA);
+
+  // ─── BACKGROUND & SURFACE ─────────────────────────────────────
+  static const Color bgPrimary     = Color(0xFFFAF9F9);
+  static const Color bgSecondary   = Color(0xFFE6F1FB);
+  static const Color bgPage        = Color(0xFFFAF9F9);
+  static const Color bgCard        = Color(0xFFFDFDFD);
+  static const Color bgWhite       = Color(0xFFFFFFFF);
+  static const Color white         = Color(0xFFFFFFFF);
+
+  // ─── TEXT ─────────────────────────────────────────────────────
+  static const Color textPrimary   = Color(0xFF222222);
+  static const Color textSecondary = Color(0xFF888888);
+  static const Color textMuted     = Color(0xFF555555);
+  static const Color textSuccess   = Color(0xFF2E7D32);
+  static const Color textDanger    = Color(0xFFC62828);
+  static const Color textDark      = Color(0xFF222222);
+  static const Color textGrey      = Color(0xFF888888);
+
+  // ─── BORDER & DIVIDER ────────────────────────────────────────
+  static const Color borderCard    = Color(0xFFE4E4E4);
+  static const Color borderInput   = Color(0xFFC8C6C6);
+  static const Color divider       = Color(0xFFE4E4E4);
+
+  // ─── STATUS / SEMANTIC ───────────────────────────────────────
+  static const Color success       = Color(0xFF4CAF50);
+  static const Color successGreen  = Color(0xFF4CAF50);
+  static const Color warning       = Color(0xFFFFA500);
+  static const Color error         = Color(0xFFE53935);
+  static const Color deleteRed     = Color(0xFFE53935);
+  static const Color danger        = Color(0xFFE53935);
+  static const Color info          = Color(0xFF5AACDD);
+
+  // ─── STATUS WORKFLOW ──────────────────────────────────────────
   static const Color statusWaiting  = Color(0xFFFFA500);
   static const Color statusProcess  = Color(0xFF5AACDD);
   static const Color statusDone     = Color(0xFF4CAF50);
   static const Color statusRejected = Color(0xFFE53935);
+
+  // ─── ICON ────────────────────────────────────────────────────
   static const Color iconGrey       = Color(0xFF888888);
-  static const Color deleteRed      = Color(0xFFE53935);
-  static const Color successGreen   = Color(0xFF4CAF50);
 
-  // ─── PRODUSEN ─────────────────────────────────────────────────
-  static const Color bgPage          = Color(0xFFFAFAFA);
-  static const Color bgCard          = Color(0xFFFDFDFD);
-  static const Color bgWhite         = Color(0xFFFFFFFF);
-  static const Color white           = Color(0xFFFFFFFF);
-  static const Color appBar          = Color(0xFFFDFDFD);
-  static const Color appBarText      = Color(0xFF222222);
-  static const Color primary         = Color(0xFF1D9E75);
-  static const Color borderCard      = Color(0xFFE4E4E4);
-  static const Color borderInput     = Color(0xFFC8C6C6);
-  static const Color divider         = Color(0xFFE4E4E4);
+  // ─── CHIPS ───────────────────────────────────────────────────
   static const Color chipDefault     = Color(0xFFEDF2F8);
-  static const Color chipDefaultText = Color(0xFF3A6FA8);
-  static const Color chipActive      = Color(0xFF288AE7);
+  static const Color chipDefaultText = Color(0xFF3A8FBF);
+  static const Color chipActive      = Color(0xFF5AACDD);
   static const Color chipActiveText  = Color(0xFFFFFFFF);
-  static const Color badgeGreenBg    = Color(0xFFE1F5EE);
-  static const Color badgeGreenText  = Color(0xFF0F6E56);
-  static const Color badgeAmberBg    = Color(0xFFFAEEDA);
-  static const Color badgeAmberText  = Color(0xFF854F0B);
-  static const Color badgeRedBg      = Color(0xFFFCEBEB);
-  static const Color badgeRedText    = Color(0xFFA32D2D);
-  static const Color badgeBlueBg     = Color(0xFFE6F1FB);
-  static const Color badgeBlueText   = Color(0xFF185FA5);
-  static const Color textPrimary     = Color(0xFF222222);
-  static const Color textSecondary   = Color(0xFF888888);
-  static const Color textMuted       = Color(0xFF555555);
-  static const Color textSuccess     = Color(0xFF0F6E56);
-  static const Color textDanger      = Color(0xFFA32D2D);
-  static const Color metricAccentBg     = Color(0xFFE1F5EE);
-  static const Color metricAccentBorder = Color(0xFF9FE1CB);
-  static const Color barGreen        = Color(0xFF1D9E75);
-  static const Color barAmber        = Color(0xFFEF9F27);
-  static const Color barRed          = Color(0xFFE24B4A);
-  static const Color dotLokasi       = Color(0xFF288AE7);
 
-  // ─── ADMIN ────────────────────────────────────────────────────
+  // ─── BADGES ──────────────────────────────────────────────────
+  static const Color badgeGreenBg   = Color(0xFFE8F5EE);
+  static const Color badgeGreenText = Color(0xFF2E7D32);
+  static const Color badgeAmberBg   = Color(0xFFFEF3C7);
+  static const Color badgeAmberText = Color(0xFFB45309);
+  static const Color badgeRedBg     = Color(0xFFFCEBEB);
+  static const Color badgeRedText   = Color(0xFFC62828);
+  static const Color badgeBlueBg    = Color(0xFFE6F1FB);
+  static const Color badgeBlueText  = Color(0xFF1565C0);
+
+  // ─── METRIC / CHART ──────────────────────────────────────────
+  static const Color metricAccentBg     = Color(0xFFE6F1FB);
+  static const Color metricAccentBorder = Color(0xFF90CAF9);
+  static const Color barGreen           = Color(0xFF4CAF50);
+  static const Color barAmber           = Color(0xFFFFA500);
+  static const Color barRed             = Color(0xFFE53935);
+  static const Color dotLokasi          = Color(0xFF5AACDD);
+
+  // ─── SIDEBAR (Admin) ─────────────────────────────────────────
+  static const Color sidebarBg         = Color(0xFF1B3A5C);
+  static const Color sidebarActive     = Color(0xFF2A5A8A);
+  static const Color sidebarText       = Color(0xFFA8C8E8);
+  static const Color sidebarTextActive = Color(0xFFFFFFFF);
+
+  // ─── ADMIN SURFACES ──────────────────────────────────────────
   static const Color adminBg             = Color(0xFFF4F6F8);
-  static const Color adminSurface        = Color(0xFFFFFFFF);
-  static const Color sidebarBg          = Color(0xFF0F3D25);
-  static const Color sidebarActive      = Color(0xFF1D6A3E);
-  static const Color sidebarText        = Color(0xFFB8D9C5);
-  static const Color sidebarTextActive  = Color(0xFFFFFFFF);
-  static const Color adminPrimary        = Color(0xFF1D6A3E);
-  static const Color adminPrimaryLight   = Color(0xFF2E9E5B);
-  static const Color adminPrimarySurface = Color(0xFFE8F5EE);
-  static const Color adminSuccess        = Color(0xFF2E9E5B);
+  static const Color adminSurface        = Color(0xFFFDFDFD);
+  static const Color adminPrimary        = Color(0xFF5AACDD);
+  static const Color adminPrimaryLight   = Color(0xFF7EC0E6);
+  static const Color adminPrimarySurface = Color(0xFFE6F1FB);
+  static const Color adminSuccess        = Color(0xFF4CAF50);
   static const Color adminSuccessSurface = Color(0xFFE8F5EE);
-  static const Color adminWarning        = Color(0xFFF59E0B);
+  static const Color adminWarning        = Color(0xFFFFA500);
   static const Color adminWarningSurface = Color(0xFFFEF3C7);
   static const Color adminDanger         = Color(0xFFE53935);
-  static const Color adminDangerSurface  = Color(0xFFFFEBEE);
-  static const Color adminInfo           = Color(0xFF1976D2);
-  static const Color adminInfoSurface    = Color(0xFFE3F2FD);
-  static const Color adminBorder         = Color(0xFFE0E0E0);
-  static const Color adminTextPrimary    = Color(0xFF1A1A1A);
-  static const Color adminTextSecondary  = Color(0xFF6B7280);
-  static const Color adminTextHint       = Color(0xFF9CA3AF);
+  static const Color adminDangerSurface  = Color(0xFFFCEBEB);
+  static const Color adminInfo           = Color(0xFF5AACDD);
+  static const Color adminInfoSurface    = Color(0xFFE6F1FB);
+  static const Color adminBorder         = Color(0xFFE4E4E4);
+  static const Color adminTextPrimary    = Color(0xFF222222);
+  static const Color adminTextSecondary  = Color(0xFF888888);
+  static const Color adminTextHint       = Color(0xFFAAAAAA);
 
-  // ─── ALIAS ────────────────────────────────────────────────────
-  static const Color primaryDark  = adminPrimary;
-  static const Color primaryLight = adminPrimaryLight;
-  static const Color background   = adminBg;
-  static const Color textDark     = adminTextPrimary;
-  static const Color textGrey     = adminTextSecondary;
-  static const Color error        = adminDanger;
-  static const Color warning      = adminWarning;
-  static const Color success      = adminSuccess;
-  static const Color info         = adminInfo;
-  static const Color accent       = adminPrimaryLight;
-  static const Color cardBg       = adminSurface;
+  // ─── NAVIGATION ──────────────────────────────────────────────
+  static const Color navBg   = Color(0xFFE6F1FB);
+  static const Color appBar  = Color(0xFFFDFDFD);
+  static const Color appBarText = Color(0xFF222222);
+
+  // ─── ALIASES (backward compat) ────────────────────────────────
+  static const Color background = bgPrimary;
+  static const Color accent     = primary;
+  static const Color blue       = primary;
+  static const Color blueDark   = primaryDark;
+  static const Color blueLight  = primaryLight;
 }
 
 class AppTheme {
   static ThemeData get theme => ThemeData(
     useMaterial3: true,
-
     scaffoldBackgroundColor: AppColors.bgPrimary,
-
     colorScheme: const ColorScheme.light(
-      primary: AppColors.blue,
+      primary: AppColors.primary,
       secondary: AppColors.bgSecondary,
-      surface: Color.from(alpha: 1, red: 0.98, green: 0.976, blue: 0.976),
+      surface: AppColors.bgCard,
     ),
-
     appBarTheme: const AppBarTheme(
-      backgroundColor: AppColors.blue,
-      foregroundColor: AppColors.white,
+      backgroundColor: AppColors.white,
+      foregroundColor: AppColors.textPrimary,
       elevation: 0,
+      scrolledUnderElevation: 0.5,
     ),
-
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.blue,
+        backgroundColor: AppColors.primary,
         foregroundColor: AppColors.white,
+        elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(10),
         ),
       ),
     ),
-
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.white,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: AppColors.divider),
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: AppColors.divider, width: 0.5),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: AppColors.divider),
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: AppColors.divider, width: 0.5),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: AppColors.blue),
+        borderRadius: BorderRadius.circular(8),
+        borderSide: const BorderSide(color: AppColors.primary, width: 1),
       ),
     ),
-
     cardTheme: CardThemeData(
       color: AppColors.bgCard,
-      elevation: 2,
+      elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: AppColors.borderCard, width: 0.5),
       ),
     ),
   );

@@ -38,9 +38,9 @@ class _DaftarProduksiScreenState extends State<DaftarProduksiScreen> {
   }
 
   Color _kategoriColor(String k) {
-    if (k == 'Ikan') return const Color(0xFF1D9E75);
-    if (k == 'Udang') return const Color(0xFF288AE7);
-    return const Color(0xFFEF9F27);
+    if (k == 'Ikan') return AppColors.successGreen;
+    if (k == 'Udang') return AppColors.primary;
+    return AppColors.barAmber;
   }
 
   @override
@@ -55,22 +55,22 @@ class _DaftarProduksiScreenState extends State<DaftarProduksiScreen> {
     return Scaffold(
       backgroundColor: AppColors.bgPage,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFDFDFD),
+        backgroundColor: AppColors.white,
         elevation: 0,
         automaticallyImplyLeading: false,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text('Daftar Produksi',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF222222))),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
             Text('${filtered.length} data tercatat',
-                style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
           ],
         ),
         toolbarHeight: 64,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(0.5),
-          child: Container(height: 0.5, color: const Color(0xFFE4E4E4)),
+          child: Container(height: 0.5, color: AppColors.divider),
         ),
       ),
       body: provider.isLoading
@@ -172,12 +172,12 @@ class _DaftarProduksiScreenState extends State<DaftarProduksiScreen> {
               await context.read<ProduksiProvider>().hapus(item.id);
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Data berhasil dihapus'), backgroundColor: Colors.red),
+                  const SnackBar(content: Text('Data berhasil dihapus'), backgroundColor: AppColors.error),
                 );
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
+              backgroundColor: AppColors.deleteRed,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
@@ -223,10 +223,10 @@ class _ProduksiCard extends StatelessWidget {
                   errorBuilder: (_, __, ___) => Container(
                     width: 70, height: 70,
                     decoration: BoxDecoration(
-                      color: Colors.grey[200],
+                      color: AppColors.bgCard,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.image_not_supported_outlined, color: Colors.grey),
+                    child: const Icon(Icons.image_not_supported_outlined, color: AppColors.textSecondary),
                   ),
                 ),
               ),
@@ -249,7 +249,7 @@ class _ProduksiCard extends StatelessWidget {
                 Row(children: [
                   Container(
                       width: 6, height: 6,
-                      decoration: const BoxDecoration(color: Color(0xFF288AE7), shape: BoxShape.circle)),
+                      decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle)),
                   const SizedBox(width: 5),
                   Text(item.tanggal,
                       style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
@@ -265,9 +265,9 @@ class _ProduksiCard extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                        color: const Color(0xFFEDF2F8),
+                        color: AppColors.chipDefault,
                         borderRadius: BorderRadius.circular(8)),
-                    child: const Icon(Icons.edit_outlined, size: 16, color: Color(0xFF288AE7)),
+                    child: const Icon(Icons.edit_outlined, size: 16, color: AppColors.primary),
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -276,9 +276,9 @@ class _ProduksiCard extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                        color: const Color(0xFFFCEBEB),
+                        color: AppColors.badgeRedBg,
                         borderRadius: BorderRadius.circular(8)),
-                    child: const Icon(Icons.delete_outline, size: 16, color: Colors.red),
+                    child: const Icon(Icons.delete_outline, size: 16, color: AppColors.deleteRed),
                   ),
                 ),
               ],

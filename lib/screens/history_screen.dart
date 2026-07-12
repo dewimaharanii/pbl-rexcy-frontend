@@ -81,23 +81,24 @@ class _OrdersScreenState extends State<OrdersScreen>
     return Scaffold(
       backgroundColor: AppColors.bgPage,
       appBar: AppBar(
-        backgroundColor: AppColors.blue,
+        backgroundColor: AppColors.white,
+        foregroundColor: AppColors.textPrimary,
         elevation: 0,
         automaticallyImplyLeading: false,
         title: const Text('Riwayat Saya',
-            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 18)),
+            style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary, fontSize: 18)),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh, color: Colors.white),
+            icon: const Icon(Icons.refresh, color: AppColors.textPrimary),
             onPressed: _load,
           ),
         ],
         bottom: TabBar(
           controller: _tabController,
-          indicatorColor: Colors.white,
+          indicatorColor: AppColors.primary,
           indicatorWeight: 3,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white.withOpacity(0.6),
+          labelColor: AppColors.textPrimary,
+          unselectedLabelColor: AppColors.textSecondary,
           labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
           unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w400, fontSize: 13),
           tabs: [
@@ -125,7 +126,7 @@ class _OrdersScreenState extends State<OrdersScreen>
                   emptyIcon:  Icons.send_outlined,
                   emptyText:  'Belum ada riwayat permintaan',
                   label:      'Permintaan',
-                  labelColor: const Color(0xFF7C5CBF),
+                  labelColor: AppColors.primary,
                   labelIcon:  Icons.send_outlined,
                   idKey:      'id_permintaan',
                 ),
@@ -146,11 +147,11 @@ class _OrdersScreenState extends State<OrdersScreen>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.3),
+                  color: AppColors.primary.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text('$count',
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primary)),
               ),
             ],
           ],
@@ -220,8 +221,7 @@ class _OrdersScreenState extends State<OrdersScreen>
       decoration: BoxDecoration(
         color: AppColors.bgCard,
         borderRadius: BorderRadius.circular(12),
-        // Card agak redup untuk kesan "sudah selesai"
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 4, offset: const Offset(0, 1))],
+        border: Border.all(color: AppColors.borderCard, width: 0.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

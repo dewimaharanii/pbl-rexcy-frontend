@@ -120,7 +120,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
       keyboardType: isNumber ? TextInputType.phone : TextInputType.text,
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(fontSize: 13, color: Colors.grey),
+        hintStyle: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
         filled: true,
         fillColor: AppColors.bgPrimary,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -261,13 +261,14 @@ class _PaymentScreenState extends State<PaymentScreen> {
     return Scaffold(
       backgroundColor: AppColors.bgPrimary,
       appBar: AppBar(
-        backgroundColor: AppColors.blue,
+        backgroundColor: AppColors.white,
+        foregroundColor: AppColors.textPrimary,
         elevation: 0,
         centerTitle: true,
         title: const Text('Bayar Sekarang',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+            style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 16)),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -276,7 +277,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
           Container(
             height: 40,
             decoration: const BoxDecoration(
-              color: AppColors.blue,
+              color: AppColors.bgPrimary,
               borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
             ),
           ),
@@ -295,16 +296,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
                         decoration: BoxDecoration(
                           color: AppColors.bgCard,
                           borderRadius: BorderRadius.circular(16),
-                          boxShadow: [
-                            BoxShadow(
-                                color: Colors.black.withOpacity(0.05),
-                                blurRadius: 8,
-                                offset: const Offset(0, 4))
-                          ],
+                          border: Border.all(color: AppColors.borderCard, width: 0.5),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.send_outlined, color: Color(0xFF7C5CBF)),
+                            const Icon(Icons.send_outlined, color: AppColors.primary),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(
@@ -332,12 +328,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       decoration: BoxDecoration(
                         color: AppColors.bgCard,
                         borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                              color: Colors.black.withOpacity(0.05),
-                              blurRadius: 8,
-                              offset: const Offset(0, 4))
-                        ],
+                        border: Border.all(color: AppColors.borderCard, width: 0.5),
                       ),
                       child: _namaLengkap == null || _namaLengkap!.isEmpty
                           ? Column(
@@ -380,12 +371,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       decoration: BoxDecoration(
                         color: AppColors.bgCard,
                         borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                              color: Colors.black.withOpacity(0.05),
-                              blurRadius: 8,
-                              offset: const Offset(0, 4))
-                        ],
+                        border: Border.all(color: AppColors.borderCard, width: 0.5),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -472,12 +458,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
             decoration: BoxDecoration(
               color: AppColors.bgCard,
               borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-              boxShadow: [
-                BoxShadow(
-                    color: Colors.black.withOpacity(0.08),
-                    blurRadius: 8,
-                    offset: const Offset(0, -2))
-              ],
+              border: Border.all(color: AppColors.borderCard, width: 0.5),
             ),
             child: Column(
               children: [

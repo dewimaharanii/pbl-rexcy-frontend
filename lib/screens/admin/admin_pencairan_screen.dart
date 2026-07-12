@@ -135,9 +135,12 @@ class _AdminPencairanScreenState extends State<AdminPencairanScreen> {
                   }
 
                   return Card(
-                    elevation: 2,
+                    elevation: 0,
                     margin: const EdgeInsets.only(bottom: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: const BorderSide(color: AppColors.borderCard, width: 0.5),
+                    ),
                     child: Padding(
                       padding: const EdgeInsets.all(20),
                       child: Column(

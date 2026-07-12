@@ -185,23 +185,32 @@ class _PermintaanMasukScreenState extends State<PermintaanMasukScreen> with Sing
     return Scaffold(
       backgroundColor: AppColors.bgPage,
       appBar: AppBar(
-        backgroundColor: AppColors.blue,
+        backgroundColor: AppColors.white,
         elevation: 0,
         automaticallyImplyLeading: false,
-        title: const Text('Pesanan Masuk', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
-        actions: [IconButton(icon: const Icon(Icons.refresh, color: Colors.white), onPressed: _loadData)],
-        bottom: TabBar(
-          controller: _tabController,
-          indicatorColor: Colors.white,
-          indicatorWeight: 3,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white.withOpacity(0.6),
-          labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-          unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w400, fontSize: 13),
-          tabs: [
-            _tab('Pembelian', Icons.shopping_bag_outlined, _dataPembelian.length),
-            _tab('Permintaan', Icons.send_outlined, _dataPermintaan.length),
-          ],
+        title: const Text('Pesanan Masuk', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
+        actions: [IconButton(icon: const Icon(Icons.refresh, color: AppColors.iconGrey), onPressed: _loadData)],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(48.5),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TabBar(
+                controller: _tabController,
+                indicatorColor: AppColors.primary,
+                indicatorWeight: 3,
+                labelColor: AppColors.textPrimary,
+                unselectedLabelColor: AppColors.textSecondary,
+                labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w400, fontSize: 13),
+                tabs: [
+                  _tab('Pembelian', Icons.shopping_bag_outlined, _dataPembelian.length),
+                  _tab('Permintaan', Icons.send_outlined, _dataPermintaan.length),
+                ],
+              ),
+              const SizedBox(height: 0.5, child: ColoredBox(color: AppColors.divider)),
+            ],
+          ),
         ),
       ),
       body: _isLoading
@@ -210,7 +219,7 @@ class _PermintaanMasukScreenState extends State<PermintaanMasukScreen> with Sing
               controller: _tabController,
               children: [
                 _buildList(data: _dataPembelian, isPembelian: true, emptyIcon: Icons.shopping_bag_outlined, emptyText: 'Belum ada pembelian masuk', label: 'Pembelian', labelColor: AppColors.blue, labelIcon: Icons.shopping_bag_outlined),
-                _buildList(data: _dataPermintaan, isPembelian: false, emptyIcon: Icons.send_outlined, emptyText: 'Belum ada permintaan masuk', label: 'Permintaan', labelColor: const Color(0xFF7C5CBF), labelIcon: Icons.send_outlined),
+                _buildList(data: _dataPermintaan, isPembelian: false, emptyIcon: Icons.send_outlined, emptyText: 'Belum ada permintaan masuk', label: 'Permintaan', labelColor: AppColors.primary, labelIcon: Icons.send_outlined),
               ],
             ),
     );
@@ -225,8 +234,8 @@ class _PermintaanMasukScreenState extends State<PermintaanMasukScreen> with Sing
               const SizedBox(width: 5),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                decoration: BoxDecoration(color: Colors.white.withOpacity(0.3), borderRadius: BorderRadius.circular(10)),
-                child: Text('$count', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                decoration: BoxDecoration(color: AppColors.chipDefault, borderRadius: BorderRadius.circular(10)),
+                child: Text('$count', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.chipDefaultText)),
               ),
             ],
           ],
@@ -272,7 +281,7 @@ class _PermintaanMasukScreenState extends State<PermintaanMasukScreen> with Sing
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: AppColors.bgCard, borderRadius: BorderRadius.circular(12), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 6, offset: const Offset(0, 2))]),
+      decoration: BoxDecoration(color: AppColors.bgCard, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.borderCard, width: 0.5)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

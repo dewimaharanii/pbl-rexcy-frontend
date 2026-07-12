@@ -18,9 +18,7 @@ class AdminDashboardScreen extends StatefulWidget {
 
   @override
   State<AdminDashboardScreen> createState() => _AdminDashboardScreenState();
-  
 }
-
 
 class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   int _selectedIndex = 0;
@@ -62,113 +60,112 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     }
   }
 
-@override
-void initState() {
-  super.initState();
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    context.read<AdminProvider>().loadAll();
-  });
-}
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<AdminProvider>().loadAll();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.adminBg,
       body: Row(
         children: [
           // ── Sidebar ──
           Container(
             width: 220,
-            color: const Color.fromARGB(255, 58, 111, 158),
+            color: AppColors.sidebarBg,
             child: Column(
               children: [
-                // Logo / Header
                 Container(
-                  padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
+                  padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
                   child: Column(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: Colors.white24,
-                          borderRadius: BorderRadius.circular(12),
+                          color: Colors.white12,
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(Icons.eco, color: Colors.white, size: 36),
+                        child: const Icon(Icons.eco, color: AppColors.white, size: 32),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 10),
                       const Text(
                         'Rempang Eco City',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppColors.white,
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
                         ),
                       ),
                       const Text(
                         'Admin Panel',
-                        style: TextStyle(color: Colors.white60, fontSize: 12),
+                        style: TextStyle(color: AppColors.sidebarText, fontSize: 11),
                       ),
                     ],
                   ),
                 ),
-                const Divider(color: Colors.white24, height: 1),
+                Container(height: 0.5, color: Colors.white12),
                 const SizedBox(height: 8),
-                // Nav Items
                 Expanded(
                   child: ListView.builder(
                     itemCount: _navItems.length,
                     itemBuilder: (ctx, i) {
                       final item = _navItems[i];
                       final selected = _selectedIndex == i;
-                      return InkWell(
-                        onTap: () => setState(() => _selectedIndex = i),
-                        child: Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                          decoration: BoxDecoration(
-                            color: selected ? Colors.white24 : Colors.transparent,
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
+                        child: Material(
+                          color: selected ? AppColors.sidebarActive : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8),
+                          child: InkWell(
+                            onTap: () => setState(() => _selectedIndex = i),
                             borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(item.icon,
-                                  color: selected ? Colors.white : Colors.white60,
-                                  size: 20),
-                              const SizedBox(width: 12),
-                              Text(
-                                item.label,
-                                style: TextStyle(
-                                  color: selected ? Colors.white : Colors.white60,
-                                  fontWeight: selected
-                                      ? FontWeight.w600
-                                      : FontWeight.normal,
-                                  fontSize: 13,
-                                ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                              child: Row(
+                                children: [
+                                  Icon(item.icon,
+                                      color: selected ? AppColors.white : AppColors.sidebarText,
+                                      size: 18),
+                                  const SizedBox(width: 12),
+                                  Text(
+                                    item.label,
+                                    style: TextStyle(
+                                      color: selected ? AppColors.white : AppColors.sidebarText,
+                                      fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
                         ),
                       );
                     },
                   ),
                 ),
-                // Logout
-                const Divider(color: Colors.white24, height: 1),
+                Container(height: 0.5, color: Colors.white12),
                 InkWell(
-                 onTap: () async {
-                  final prefs = await SharedPreferences.getInstance();
-                  await prefs.clear();
-                  if (!context.mounted) return;
-                  Navigator.pushReplacementNamed(context, '/login');
-                },
+                  onTap: () async {
+                    final prefs = await SharedPreferences.getInstance();
+                    await prefs.clear();
+                    if (!context.mounted) return;
+                    Navigator.pushReplacementNamed(context, '/login');
+                  },
                   child: const Padding(
-                    padding: EdgeInsets.all(20),
+                    padding: EdgeInsets.all(18),
                     child: Row(
                       children: [
-                        Icon(Icons.logout, color: Colors.white60, size: 20),
+                        Icon(Icons.logout, color: AppColors.sidebarText, size: 18),
                         SizedBox(width: 12),
                         Text('Logout',
-                            style: TextStyle(color: Colors.white60, fontSize: 13)),
+                            style: TextStyle(color: AppColors.sidebarText, fontSize: 12)),
                       ],
                     ),
                   ),
@@ -180,9 +177,8 @@ void initState() {
           Expanded(
             child: Column(
               children: [
-                // Top Bar
                 Container(
-                  height: 60,
+                  height: 56,
                   color: AppColors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Row(
@@ -190,26 +186,25 @@ void initState() {
                       Text(
                         _navItems[_selectedIndex].label,
                         style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textDark,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const Spacer(),
                       const CircleAvatar(
                         backgroundColor: AppColors.primary,
-                        radius: 18,
+                        radius: 16,
                         child: Text('A',
-                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                            style: TextStyle(color: AppColors.white, fontWeight: FontWeight.bold, fontSize: 13)),
                       ),
                       const SizedBox(width: 8),
                       const Text('Admin',
-                          style: TextStyle(fontWeight: FontWeight.w600,
-                              color: AppColors.textDark)),
+                          style: TextStyle(fontWeight: FontWeight.w500, color: AppColors.textPrimary, fontSize: 13)),
                     ],
                   ),
                 ),
-                const Divider(height: 1),
+                Container(height: 0.5, color: AppColors.divider),
                 Expanded(child: _buildBody()),
               ],
             ),
@@ -226,7 +221,7 @@ class _NavItem {
   const _NavItem({required this.icon, required this.label});
 }
 
-// ─── Dashboard Home Widget ─────────────────────────────────────────────────────
+// ─── Dashboard Home ──────────────────────────────────────────────
 
 class _DashboardHome extends StatelessWidget {
   const _DashboardHome();
@@ -236,21 +231,12 @@ class _DashboardHome extends StatelessWidget {
     final admin = context.watch<AdminProvider>();
 
     final cards = [
-      _StatCard('Total Produsen', admin.totalProdusen.toString(),
-          Icons.people, AppColors.primary),
-      _StatCard('Total Mitra Hilir', admin.totalMitra.toString(),
-          Icons.store, AppColors.info),
-      _StatCard('Data Produksi', admin.totalProduksi.toString(),
-          Icons.inventory_2, AppColors.accent),
-      _StatCard('Total Transaksi', admin.totalTransaksi.toString(),
-          Icons.swap_horiz, AppColors.warning),
-      _StatCard('Menunggu Pembayaran', admin.transaksiMenunggu.toString(),
-          Icons.pending_actions, AppColors.error),
-      _StatCard(
-          'Total Pendapatan',
-          'Rp ${_fmt(admin.totalPendapatan)}',
-          Icons.account_balance_wallet,
-          AppColors.success),
+      _StatCard('Total Produsen', admin.totalProdusen.toString(), Icons.people, AppColors.primary),
+      _StatCard('Total Mitra Hilir', admin.totalMitra.toString(), Icons.store, AppColors.primaryDark),
+      _StatCard('Data Produksi', admin.totalProduksi.toString(), Icons.inventory_2, AppColors.primary),
+      _StatCard('Total Transaksi', admin.totalTransaksi.toString(), Icons.swap_horiz, AppColors.warning),
+      _StatCard('Menunggu Pembayaran', admin.transaksiMenunggu.toString(), Icons.pending_actions, AppColors.error),
+      _StatCard('Total Pendapatan', 'Rp ${_fmt(admin.totalPendapatan)}', Icons.account_balance_wallet, AppColors.success),
     ];
 
     return SingleChildScrollView(
@@ -258,41 +244,32 @@ class _DashboardHome extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Selamat Datang, Admin 👋',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+          const Text('Selamat Datang, Admin',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
           const SizedBox(height: 4),
           const Text('Sistem Informasi Rantai Pasok Pangan Rempang Eco City',
-              style: TextStyle(color: AppColors.textGrey)),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
           const SizedBox(height: 24),
           Wrap(
             spacing: 16,
             runSpacing: 16,
-            children: cards
-                .map((c) => SizedBox(width: 280, child: c))
-                .toList(),
+            children: cards.map((c) => SizedBox(width: 260, child: c)).toList(),
           ),
-          const SizedBox(height: 32),
-          // Recent Transactions
+          const SizedBox(height: 28),
           const Text('Transaksi Terbaru',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
           const SizedBox(height: 12),
           Container(
             decoration: BoxDecoration(
               color: AppColors.white,
               borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                )
-              ],
+              border: Border.all(color: AppColors.borderCard, width: 0.5),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: DataTable(
                 headingRowColor:
-                    WidgetStateProperty.all(AppColors.primary.withOpacity(0.08)),
+                    WidgetStateProperty.all(AppColors.primaryLight),
                 columns: const [
                   DataColumn(label: Text('ID')),
                   DataColumn(label: Text('Produsen')),
@@ -340,39 +317,32 @@ class _StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 8,
-              offset: const Offset(0, 2))
-        ],
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.borderCard, width: 0.5),
       ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(10),
+              color: color.withOpacity(0.08),
+              borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(icon, color: color, size: 28),
+            child: Icon(icon, color: color, size: 22),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title,
-                    style: const TextStyle(
-                        color: AppColors.textGrey, fontSize: 12)),
-                const SizedBox(height: 4),
+                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+                const SizedBox(height: 2),
                 Text(value,
-                    style: const TextStyle(
-                        fontSize: 22, fontWeight: FontWeight.bold)),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
               ],
             ),
           ),
@@ -388,27 +358,25 @@ class _StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color bg;
-    Color fg;
+    Color bg, fg;
     switch (status) {
       case 'Selesai':
-        bg = AppColors.success.withOpacity(0.15);
-        fg = AppColors.success;
+        bg = AppColors.badgeGreenBg;
+        fg = AppColors.badgeGreenText;
         break;
       case 'Ditolak':
-        bg = AppColors.error.withOpacity(0.15);
-        fg = AppColors.error;
+        bg = AppColors.badgeRedBg;
+        fg = AppColors.badgeRedText;
         break;
       default:
-        bg = AppColors.warning.withOpacity(0.15);
-        fg = AppColors.warning;
+        bg = AppColors.badgeAmberBg;
+        fg = AppColors.badgeAmberText;
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-          color: bg, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
       child: Text(status,
-          style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w600)),
+          style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w500)),
     );
   }
 }

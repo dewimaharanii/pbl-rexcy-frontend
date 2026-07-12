@@ -97,7 +97,7 @@ class _EditProduksiScreenState extends State<EditProduksiScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Data produksi berhasil diperbarui!'),
-          backgroundColor: Color(0xFF1D9E75),
+          backgroundColor: AppColors.successGreen,
           duration: Duration(seconds: 2),
         ),
       );
@@ -106,7 +106,7 @@ class _EditProduksiScreenState extends State<EditProduksiScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(result['message'] ?? 'Gagal memperbarui data'),
-          backgroundColor: Colors.red,
+          backgroundColor: AppColors.error,
         ),
       );
     }
@@ -116,10 +116,10 @@ class _EditProduksiScreenState extends State<EditProduksiScreen> {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: const [
-        Icon(Icons.add_photo_alternate_outlined, size: 40, color: Color(0xFFAAAAAA)),
+        Icon(Icons.add_photo_alternate_outlined, size: 40, color: AppColors.textSecondary),
         SizedBox(height: 8),
         Text('Tap untuk ganti foto',
-            style: TextStyle(fontSize: 12, color: Color(0xFFAAAAAA))),
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
       ],
     );
   }
@@ -129,10 +129,10 @@ class _EditProduksiScreenState extends State<EditProduksiScreen> {
     return Scaffold(
       backgroundColor: AppColors.bgPage,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFDFDFD),
+        backgroundColor: AppColors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF222222)),
+          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
@@ -140,12 +140,12 @@ class _EditProduksiScreenState extends State<EditProduksiScreen> {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF222222),
+            color: AppColors.textPrimary,
           ),
         ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(0.5),
-          child: Container(height: 0.5, color: const Color(0xFFE4E4E4)),
+          child: Container(height: 0.5, color: AppColors.divider),
         ),
       ),
       body: Form(
@@ -187,8 +187,8 @@ class _EditProduksiScreenState extends State<EditProduksiScreen> {
               const SizedBox(height: 6),
               TextButton.icon(
                 onPressed: () => setState(() { _gambarBytes = null; _gambarNama = null; }),
-                icon: const Icon(Icons.delete_outline, size: 14, color: Colors.red),
-                label: const Text('Hapus foto', style: TextStyle(fontSize: 12, color: Colors.red)),
+                icon: const Icon(Icons.delete_outline, size: 14, color: AppColors.deleteRed),
+                label: const Text('Hapus foto', style: TextStyle(fontSize: 12, color: AppColors.deleteRed)),
               ),
             ],
             const SizedBox(height: 14),

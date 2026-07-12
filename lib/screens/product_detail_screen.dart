@@ -122,7 +122,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Container(
                         height: 260,
-                        color: const Color(0xFFE8E0D5),
+                        color: AppColors.borderCard,
                         child: const Icon(Icons.set_meal, size: 80, color: AppColors.iconGrey),
                       ),
                     ),
@@ -321,12 +321,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
             decoration: BoxDecoration(
               color: AppColors.bgPrimary,
-              boxShadow: [
-                BoxShadow(
-                    color: Colors.black.withOpacity(0.08),
-                    blurRadius: 8,
-                    offset: const Offset(0, -2))
-              ],
+              border: Border.all(color: AppColors.borderCard, width: 0.5),
             ),
             child: Column(
               children: [

@@ -41,8 +41,13 @@ class AdminLaporanScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Ringkasan Laporan',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          Row(
+            children: [
+              const Text('Ringkasan Laporan',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const Spacer(),
+            ],
+          ),
           const SizedBox(height: 16),
           // Summary Cards
           Wrap(

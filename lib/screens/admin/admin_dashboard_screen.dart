@@ -12,6 +12,8 @@ import 'admin_laporan_screen.dart';
 import 'admin_kelola_akun_screen.dart';
 import 'admin_pembayaran_screen.dart';
 import 'admin_pencairan_screen.dart';
+import '../../widgets/shared_widget.dart';
+import '../../widgets/app_logo.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({super.key});
@@ -90,7 +92,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           color: Colors.white12,
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(Icons.eco, color: AppColors.white, size: 32),
+                        child: Image.asset(
+  'assets/images/logo.png',
+  height: 40,
+  fit: BoxFit.contain,
+),
                       ),
                       const SizedBox(height: 10),
                       const Text(
@@ -153,9 +159,16 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 Container(height: 0.5, color: Colors.white12),
                 InkWell(
                   onTap: () async {
+                    final confirmed = await showConfirmDialog(
+                      context,
+                      title: 'Logout',
+                      message: 'Apakah kamu yakin ingin keluar dari akun ini?',
+                      confirmLabel: 'Keluar',
+                      confirmColor: AppColors.error,
+                    );
+                    if (!confirmed || !context.mounted) return;
                     final prefs = await SharedPreferences.getInstance();
                     await prefs.clear();
-                    if (!context.mounted) return;
                     Navigator.pushReplacementNamed(context, '/login');
                   },
                   child: const Padding(
@@ -190,6 +203,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           fontWeight: FontWeight.w600,
                           color: AppColors.textPrimary,
                         ),
+                      ),
+                      const SizedBox(width: 12),
+                      IconButton(
+                        icon: const Icon(Icons.refresh, color: AppColors.textSecondary),
+                        onPressed: () {
+                          context.read<AdminProvider>().loadAll();
+                        },
                       ),
                       const Spacer(),
                       const CircleAvatar(

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/user_provider.dart';
 import '../services/mitra_api_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/shared_widget.dart';
 import 'login.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -78,6 +79,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _logout() async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Logout',
+      message: 'Apakah kamu yakin ingin keluar dari akun ini?',
+      confirmLabel: 'Keluar',
+      confirmColor: AppColors.deleteRed,
+    );
+    if (!confirmed) return;
+
     final role = context.read<UserProvider>().user?.role ?? '';
 
     if (role == 'produsen') {

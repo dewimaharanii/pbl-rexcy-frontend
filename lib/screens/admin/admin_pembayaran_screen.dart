@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/shared_widget.dart';
 
 class AdminPembayaranScreen extends StatefulWidget {
   const AdminPembayaranScreen({super.key});
@@ -63,6 +64,16 @@ class _AdminPembayaranScreenState extends State<AdminPembayaranScreen> {
   }
 
   Future<void> _validasi(String id, String jenis, String action) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: action == 'terima' ? 'Konfirmasi Pembayaran' : 'Tolak Pembayaran',
+      message: action == 'terima'
+          ? 'Konfirmasi pembayaran ini sebagai lunas?'
+          : 'Tolak pembayaran ini? Aksi ini tidak dapat dibatalkan.',
+      confirmLabel: action == 'terima' ? 'Konfirmasi' : 'Tolak',
+      confirmColor: action == 'terima' ? AppColors.primary : AppColors.error,
+    );
+    if (!confirmed) return;
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('admin_token') ?? prefs.getString('token') ?? '';
 
@@ -198,6 +209,10 @@ class _AdminPembayaranScreenState extends State<AdminPembayaranScreen> {
                   ),
                   const Divider(height: 24),
                   Text('Mitra: ${item['mitra']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                  if (item['nama_produsen'] != null && item['nama_produsen'].toString().isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text('Produsen: ${item['nama_produsen']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                  ],
                   const SizedBox(height: 4),
                   Text('Produk: ${item['produk']}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                   const SizedBox(height: 4),
@@ -258,40 +273,36 @@ class _AdminPembayaranScreenState extends State<AdminPembayaranScreen> {
 
     if (_isLoading) return const Center(child: CircularProgressIndicator());
 
-    // 🚀 PERBAIKAN: Menggunakan Scaffold agar muncul AppBar + Tombol Refresh
     return DefaultTabController(
       length: 2,
-      child: Scaffold(
-        backgroundColor: AppColors.bgPage,
-        appBar: AppBar(
-          backgroundColor: AppColors.blue,
-          title: const Text('Data Pembayaran', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-          automaticallyImplyLeading: false, // Matikan back button jika ini tab
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.refresh, color: Colors.white),
-              onPressed: _loadData,
-              tooltip: 'Refresh Data',
+      child: Column(
+        children: [
+          Container(
+            decoration: const BoxDecoration(
+              color: AppColors.white,
+              border: Border(bottom: BorderSide(color: AppColors.borderCard, width: 0.5)),
             ),
-          ],
-          bottom: const TabBar(
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
-            indicatorColor: Colors.white,
-            indicatorWeight: 3,
-            labelStyle: TextStyle(fontWeight: FontWeight.bold),
-            tabs: [
-              Tab(text: 'Pembelian'),
-              Tab(text: 'Permintaan'),
-            ],
+            child: const TabBar(
+              labelColor: AppColors.primary,
+              unselectedLabelColor: AppColors.textGrey,
+              indicatorColor: AppColors.primary,
+              indicatorWeight: 3,
+              labelStyle: TextStyle(fontWeight: FontWeight.bold),
+              tabs: [
+                Tab(text: 'Pembelian'),
+                Tab(text: 'Permintaan'),
+              ],
+            ),
           ),
-        ),
-        body: TabBarView(
-          children: [
-            _buildListContent('PEMBELIAN'),
-            _buildListContent('PERMINTAAN'),
-          ],
-        ),
+          Expanded(
+            child: TabBarView(
+              children: [
+                _buildListContent('PEMBELIAN'),
+                _buildListContent('PERMINTAAN'),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/mitra_api_service.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/shared_widget.dart';
 
 class AdminPencairanScreen extends StatefulWidget {
   const AdminPencairanScreen({super.key});
@@ -36,6 +37,16 @@ class _AdminPencairanScreenState extends State<AdminPencairanScreen> {
   }
 
   Future<void> _proses(String id, String action) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: action == 'terima' ? 'Setujui Pencairan' : 'Tolak Pencairan',
+      message: action == 'terima'
+          ? 'Setujui permintaan pencairan dana ini?'
+          : 'Tolak permintaan pencairan dana ini?',
+      confirmLabel: action == 'terima' ? 'Setujui' : 'Tolak',
+      confirmColor: action == 'terima' ? AppColors.primary : AppColors.error,
+    );
+    if (!confirmed) return;
     final result = await MitraApiService.adminProsesPencairan(id, action);
     if (!mounted) return;
 
@@ -70,44 +81,19 @@ class _AdminPencairanScreenState extends State<AdminPencairanScreen> {
   @override
   Widget build(BuildContext context) {
     if (_errorMessage.isNotEmpty) {
-      return Scaffold(
-        backgroundColor: AppColors.bgPage,
-        appBar: AppBar(
-          backgroundColor: AppColors.blue,
-          title: const Text('Pencairan Dana',
-              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-        ),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Text(_errorMessage,
-                style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
-                textAlign: TextAlign.center),
-          ),
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Text(_errorMessage,
+              style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center),
         ),
       );
     }
 
-    if (_isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
+    if (_isLoading) return const Center(child: CircularProgressIndicator());
 
-    return Scaffold(
-      backgroundColor: AppColors.bgPage,
-      appBar: AppBar(
-        backgroundColor: AppColors.blue,
-        title: const Text('Pencairan Dana',
-            style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-        automaticallyImplyLeading: false,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh, color: Colors.white),
-            onPressed: _loadData,
-            tooltip: 'Refresh Data',
-          ),
-        ],
-      ),
-      body: _listPencairan.isEmpty
+    return _listPencairan.isEmpty
           ? const Center(
               child: Text('Belum ada pengajuan pencairan dana',
                   style: TextStyle(color: AppColors.textSecondary, fontSize: 16)),
@@ -238,7 +224,6 @@ class _AdminPencairanScreenState extends State<AdminPencairanScreen> {
                   );
                 },
               ),
-            ),
-    );
+            );
   }
 }

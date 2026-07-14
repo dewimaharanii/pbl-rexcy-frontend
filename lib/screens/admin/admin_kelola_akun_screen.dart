@@ -34,6 +34,14 @@ class _State extends State<AdminKelolaAkunScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Row(
+            children: [
+              const Text('Kelola Akun',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const Spacer(),
+            ],
+          ),
+          const SizedBox(height: 8),
           Container(
             decoration: BoxDecoration(
               color: AppColors.white,

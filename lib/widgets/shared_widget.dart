@@ -1,6 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:rempang_eco_city/theme/app_theme.dart';
 
+// --- DIALOG KONFIRMASI REUSABLE ---
+
+Future<bool> showConfirmDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+  String confirmLabel = 'Ya',
+  String cancelLabel = 'Batal',
+  Color? confirmColor,
+}) async {
+  return await showDialog<bool>(
+    context: context,
+    builder: (_) => AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      title: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+      content: Text(message, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(cancelLabel, style: const TextStyle(color: AppColors.textSecondary)),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.pop(context, true),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: confirmColor ?? AppColors.primary,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          ),
+          child: Text(confirmLabel),
+        ),
+      ],
+    ),
+  ) ?? false;
+}
+
 // --- TAMBAHAN: FUNGSI NAVIGASI GLOBAL ---
 
 Widget buildProdusenNav(BuildContext context, int activeIndex) {
@@ -22,27 +57,17 @@ Widget buildProdusenNav(BuildContext context, int activeIndex) {
       if (index == 4) Navigator.pushReplacementNamed(context, '/produsen/riwayat');
       
       if (index == 5) {
-        // Logika Logout
-        showDialog(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text("Logout"),
-            content: const Text("Apakah Anda yakin ingin keluar aplikasi?"),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text("Batal"),
-              ),
-              TextButton(
-                onPressed: () {
-                  // Kembali ke halaman paling awal (Login)
-                  Navigator.of(context).popUntil((route) => route.isFirst);
-                },
-                child: const Text("Keluar", style: TextStyle(color: Colors.red)),
-              ),
-            ],
-          ),
-        );
+        showConfirmDialog(
+          context,
+          title: 'Logout',
+          message: 'Apakah kamu yakin ingin keluar dari akun ini?',
+          confirmLabel: 'Keluar',
+          confirmColor: AppColors.deleteRed,
+        ).then((confirmed) {
+          if (confirmed) {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+          }
+        });
       }
     },
     items: const [

@@ -166,8 +166,13 @@ Terima kasih.
     final String url =
         'https://wa.me/$nomorAdmin?text=${Uri.encodeComponent(pesan)}';
 
-    if (await canLaunchUrl(Uri.parse(url))) {
-      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    try {
+      final uri = Uri.parse(url);
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } else {
+        await launchUrl(uri, mode: LaunchMode.platformDefault);
+      }
 
       if (!mounted) return;
       showDialog(
@@ -205,9 +210,9 @@ Terima kasih.
           ],
         ),
       );
-    } else {
+    } catch (e) {
       setState(() => _errorMsg =
-          'Tidak bisa membuka WhatsApp. Pastikan WhatsApp sudah terinstall.');
+          'Tidak bisa membuka WhatsApp. Silakan hubungi admin secara langsung.');
     }
   }
 

@@ -164,7 +164,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const AppLogo(height: 80, white: false),
+                const AppLogo(height: 120, white: false),
                 const SizedBox(height: 32),
                 const Text(
                   'Selamat Datang',

@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import '../models/product_model.dart';
 import '../providers/cart_provider.dart';
 import '../services/mitra_api_service.dart';
+import '../widgets/shared_widget.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final ProductModel product;
@@ -23,7 +24,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   // ✅ Validasi stok kosong sebelum lanjut
   bool get _isStokHabis => widget.product.stock <= 0;
 
-  void _addToCart() {
+  void _addToCart() async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Tambah ke Keranjang',
+      message: 'Tambahkan ${widget.product.name} x$_qty kg ke keranjang?',
+      confirmLabel: 'Tambah',
+    );
+    if (!confirmed) return;
+
     // ✅ Cek stok sebelum tambah ke keranjang
     if (_isStokHabis) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -50,6 +59,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   Future<void> _requestToProdusen() async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Ajukan Permintaan',
+      message: 'Ajukan permintaan pembelian ${widget.product.name} x$_qtyPermintaan kg ke produsen?',
+      confirmLabel: 'Ajukan',
+    );
+    if (!confirmed) return;
+
     // ✅ Cek stok sebelum kirim permintaan
     if (_isStokHabis) {
       ScaffoldMessenger.of(context).showSnackBar(

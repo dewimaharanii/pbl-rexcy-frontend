@@ -13,7 +13,7 @@ class _State extends State<AdminDataTransaksiScreen> {
   String _filterStatus = 'Semua';
 
   static const _statusOptions = [
-    'Semua', 'Menunggu Konfirmasi', 'Selesai', 'Ditolak'
+    'Semua', 'Pending', 'Menunggu Validasi', 'Selesai', 'Ditolak'
   ];
 
   String _fmt(double v) {
@@ -57,6 +57,7 @@ class _State extends State<AdminDataTransaksiScreen> {
                           setState(() => _filterStatus = s),
                     ),
                   )),
+              const Spacer(),
             ],
           ),
           const SizedBox(height: 16),

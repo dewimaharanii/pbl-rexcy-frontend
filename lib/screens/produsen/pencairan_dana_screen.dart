@@ -32,22 +32,28 @@ class _PencairanDanaScreenState extends State<PencairanDanaScreen> {
     if (result['success'] == true) {
       setState(() => _riwayat = result['data'] ?? []);
     } else {
-      setState(() => _errorMessage = result['message']?.toString() ?? 'Gagal memuat data (kosong)');
+      setState(() => _errorMessage =
+          result['message']?.toString() ?? 'Gagal memuat data (kosong)');
     }
     setState(() => _isLoading = false);
   }
 
   String _formatRp(dynamic val) {
     final num = int.tryParse(val.toString()) ?? 0;
-    return num.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => '.');
+    return num.toString()
+        .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => '.');
   }
 
   void _showFormAjukan() {
     final formKey = GlobalKey<FormState>();
     final jumlahController = TextEditingController();
-    final bankController = TextEditingController();
-    final rekeningController = TextEditingController();
-    final namaRekeningController = TextEditingController();
+    final rekeningSebelumnya = _riwayat.isNotEmpty ? _riwayat.first : null;
+    final bankController = TextEditingController(
+        text: rekeningSebelumnya?['nama_bank']?.toString() ?? '');
+    final rekeningController = TextEditingController(
+        text: rekeningSebelumnya?['no_rekening']?.toString() ?? '');
+    final namaRekeningController = TextEditingController(
+        text: rekeningSebelumnya?['nama_pemilik_rekening']?.toString() ?? '');
     bool isSubmitting = false;
 
     showModalBottomSheet(
@@ -73,32 +79,35 @@ class _PencairanDanaScreenState extends State<PencairanDanaScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text('Ajukan Pencairan Dana',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
-
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
                       decoration: BoxDecoration(
                         color: AppColors.blue.withOpacity(0.08),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.info_outline, size: 16, color: AppColors.blue),
+                          const Icon(Icons.info_outline,
+                              size: 16, color: AppColors.blue),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               'Saldo tersedia: Rp ${_formatRp(widget.saldoTersedia)}',
                               style: const TextStyle(
-                                  fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.blue),
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.blue),
                             ),
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(height: 16),
-
                     TextFormField(
                       controller: jumlahController,
                       keyboardType: TextInputType.number,
@@ -134,8 +143,14 @@ class _PencairanDanaScreenState extends State<PencairanDanaScreen> {
                         labelText: 'Nomor Rekening',
                         border: OutlineInputBorder(),
                       ),
-                      validator: (v) =>
-                          (v == null || v.isEmpty) ? 'Wajib diisi' : null,
+                      validator: (v) {
+                        if (v == null || v.isEmpty) return 'Wajib diisi';
+                        if (!RegExp(r'^\d+$').hasMatch(v.trim()))
+                          return 'Nomor rekening harus angka';
+                        if (v.trim().length < 6)
+                          return 'Nomor rekening minimal 6 digit';
+                        return null;
+                      },
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -163,11 +178,14 @@ class _PencairanDanaScreenState extends State<PencairanDanaScreen> {
                                 if (!formKey.currentState!.validate()) return;
                                 setModalState(() => isSubmitting = true);
 
-                                final result = await MitraApiService.ajukanPencairan(
-                                  jumlahDana: int.tryParse(jumlahController.text) ?? 0,
+                                final result =
+                                    await MitraApiService.ajukanPencairan(
+                                  jumlahDana:
+                                      int.tryParse(jumlahController.text) ?? 0,
                                   namaBank: bankController.text,
                                   noRekening: rekeningController.text,
-                                  namaPemilikRekening: namaRekeningController.text,
+                                  namaPemilikRekening:
+                                      namaRekeningController.text,
                                 );
 
                                 setModalState(() => isSubmitting = false);
@@ -175,14 +193,18 @@ class _PencairanDanaScreenState extends State<PencairanDanaScreen> {
                                 if (!mounted) return;
                                 if (result['success'] == true) {
                                   Navigator.pop(context);
-                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                    content: Text(result['message'] ?? 'Pengajuan berhasil dikirim'),
+                                  ScaffoldMessenger.of(context)
+                                      .showSnackBar(SnackBar(
+                                    content: Text(result['message'] ??
+                                        'Pengajuan berhasil dikirim'),
                                     backgroundColor: AppColors.successGreen,
                                   ));
                                   _loadData();
                                 } else {
-                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                    content: Text(result['message'] ?? 'Gagal mengajukan'),
+                                  ScaffoldMessenger.of(context)
+                                      .showSnackBar(SnackBar(
+                                    content: Text(result['message'] ??
+                                        'Gagal mengajukan'),
                                     backgroundColor: AppColors.deleteRed,
                                   ));
                                 }
@@ -229,7 +251,10 @@ class _PencairanDanaScreenState extends State<PencairanDanaScreen> {
         backgroundColor: AppColors.white,
         elevation: 0,
         title: const Text('Pencairan Dana',
-            style: TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.bold)),
+            style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 16,
+                fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh, color: AppColors.iconGrey),
@@ -261,15 +286,17 @@ class _PencairanDanaScreenState extends State<PencairanDanaScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text('Saldo Tersedia',
-                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    style: TextStyle(
+                        fontSize: 12, color: AppColors.textSecondary)),
                 const SizedBox(height: 4),
                 Text('Rp ${_formatRp(widget.saldoTersedia)}',
                     style: const TextStyle(
-                        fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.blue)),
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.blue)),
               ],
             ),
           ),
-
           Expanded(
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
@@ -278,14 +305,18 @@ class _PencairanDanaScreenState extends State<PencairanDanaScreen> {
                         child: Padding(
                           padding: const EdgeInsets.all(24.0),
                           child: Text(_errorMessage,
-                              style: const TextStyle(color: AppColors.deleteRed, fontWeight: FontWeight.bold),
+                              style: const TextStyle(
+                                  color: AppColors.deleteRed,
+                                  fontWeight: FontWeight.bold),
                               textAlign: TextAlign.center),
                         ),
                       )
                     : _riwayat.isEmpty
                         ? const Center(
                             child: Text('Belum ada pengajuan pencairan dana',
-                                style: TextStyle(color: AppColors.textSecondary, fontSize: 16)),
+                                style: TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 16)),
                           )
                         : RefreshIndicator(
                             onRefresh: _loadData,
@@ -294,66 +325,100 @@ class _PencairanDanaScreenState extends State<PencairanDanaScreen> {
                               itemCount: _riwayat.length,
                               itemBuilder: (context, index) {
                                 final item = _riwayat[index];
-                                final info = _statusInfo(item['status']?.toString() ?? 'Menunggu');
+                                final info = _statusInfo(
+                                    item['status']?.toString() ?? 'Menunggu');
 
                                 return Container(
                                   margin: const EdgeInsets.only(bottom: 16),
                                   decoration: BoxDecoration(
                                     color: AppColors.bgCard,
                                     borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: AppColors.borderCard, width: 0.5),
+                                    border: Border.all(
+                                        color: AppColors.borderCard,
+                                        width: 0.5),
                                   ),
                                   child: Padding(
                                     padding: const EdgeInsets.all(20),
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
                                           children: [
                                             Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 4),
                                               decoration: BoxDecoration(
-                                                color: AppColors.blue.withOpacity(0.1),
-                                                borderRadius: BorderRadius.circular(20),
+                                                color: AppColors.blue
+                                                    .withOpacity(0.1),
+                                                borderRadius:
+                                                    BorderRadius.circular(20),
                                               ),
-                                              child: Text('#${item['id_pencairan']}',
+                                              child: Text(
+                                                  '#${item['id_pencairan']}',
                                                   style: const TextStyle(
                                                       color: AppColors.blue,
-                                                      fontWeight: FontWeight.bold,
+                                                      fontWeight:
+                                                          FontWeight.bold,
                                                       fontSize: 12)),
                                             ),
                                             Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 4),
                                               decoration: BoxDecoration(
-                                                color: (info['color'] as Color).withOpacity(0.1),
-                                                borderRadius: BorderRadius.circular(8),
+                                                color: (info['color'] as Color)
+                                                    .withOpacity(0.1),
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
                                               ),
                                               child: Text(info['label'],
                                                   style: TextStyle(
                                                       color: info['color'],
-                                                      fontWeight: FontWeight.bold,
+                                                      fontWeight:
+                                                          FontWeight.bold,
                                                       fontSize: 12)),
                                             ),
                                           ],
                                         ),
                                         const Divider(height: 24),
-                                        Text('Rp ${_formatRp(item['jumlah_dana'])}',
+                                        Text(
+                                            'Rp ${_formatRp(item['jumlah_dana'])}',
                                             style: const TextStyle(
                                                 fontWeight: FontWeight.bold,
                                                 fontSize: 16,
                                                 color: AppColors.successGreen)),
                                         const SizedBox(height: 8),
-                                        Text('Bank: ${item['nama_bank'] ?? '-'}',
-                                            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                                        Text('No. Rek: ${item['no_rekening'] ?? '-'}',
-                                            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                                        Text('a.n: ${item['nama_pemilik_rekening'] ?? '-'}',
-                                            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                                        Text(
+                                            'Bank: ${item['nama_bank'] ?? '-'}',
+                                            style: const TextStyle(
+                                                fontSize: 13,
+                                                color:
+                                                    AppColors.textSecondary)),
+                                        Text(
+                                            'No. Rek: ${item['no_rekening'] ?? '-'}',
+                                            style: const TextStyle(
+                                                fontSize: 13,
+                                                color:
+                                                    AppColors.textSecondary)),
+                                        Text(
+                                            'a.n: ${item['nama_pemilik_rekening'] ?? '-'}',
+                                            style: const TextStyle(
+                                                fontSize: 13,
+                                                color:
+                                                    AppColors.textSecondary)),
                                         if (item['keterangan_admin'] != null &&
-                                            item['keterangan_admin'].toString().isNotEmpty) ...[
+                                            item['keterangan_admin']
+                                                .toString()
+                                                .isNotEmpty) ...[
                                           const SizedBox(height: 8),
-                                          Text('Keterangan Admin: ${item['keterangan_admin']}',
+                                          Text(
+                                              'Keterangan Admin: ${item['keterangan_admin']}',
                                               style: const TextStyle(
                                                   fontSize: 12,
                                                   color: AppColors.deleteRed,

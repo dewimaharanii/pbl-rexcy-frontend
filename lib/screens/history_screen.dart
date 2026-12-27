@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../services/mitra_api_service.dart';
+import 'tracking_screen.dart';
+import '../widgets/tracking_history_section.dart';
 
 // ════════════════════════════════════════════════════════════
 //  HALAMAN RIWAYAT SAYA
@@ -15,7 +17,7 @@ class OrdersScreen extends StatefulWidget {
 class _OrdersScreenState extends State<OrdersScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  List<dynamic> _rawPembelian  = [];
+  List<dynamic> _rawPembelian = [];
   List<dynamic> _rawPermintaan = [];
   bool _isLoading = true;
 
@@ -48,7 +50,7 @@ class _OrdersScreenState extends State<OrdersScreen>
     final r2 = await MitraApiService.getMitraPermintaan();
     if (!mounted) return;
     setState(() {
-      _rawPembelian  = List<dynamic>.from(r1['data'] ?? []);
+      _rawPembelian = List<dynamic>.from(r1['data'] ?? []);
       _rawPermintaan = List<dynamic>.from(r2['data'] ?? []);
       _isLoading = false;
     });
@@ -57,17 +59,23 @@ class _OrdersScreenState extends State<OrdersScreen>
   // ── HELPERS ────────────────────────────────────────────────
   Color _statusColor(String s) {
     switch (s) {
-      case 'selesai': return AppColors.statusDone;
-      case 'ditolak': return AppColors.statusRejected;
-      default:        return AppColors.iconGrey;
+      case 'selesai':
+        return AppColors.statusDone;
+      case 'ditolak':
+        return AppColors.statusRejected;
+      default:
+        return AppColors.iconGrey;
     }
   }
 
   String _statusLabel(String s) {
     switch (s) {
-      case 'selesai': return 'Selesai';
-      case 'ditolak': return 'Ditolak';
-      default:        return s.toUpperCase();
+      case 'selesai':
+        return 'Selesai';
+      case 'ditolak':
+        return 'Ditolak';
+      default:
+        return s.toUpperCase();
     }
   }
 
@@ -86,7 +94,10 @@ class _OrdersScreenState extends State<OrdersScreen>
         elevation: 0,
         automaticallyImplyLeading: false,
         title: const Text('Riwayat Saya',
-            style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary, fontSize: 18)),
+            style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+                fontSize: 18)),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh, color: AppColors.textPrimary),
@@ -99,11 +110,14 @@ class _OrdersScreenState extends State<OrdersScreen>
           indicatorWeight: 3,
           labelColor: AppColors.textPrimary,
           unselectedLabelColor: AppColors.textSecondary,
-          labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-          unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w400, fontSize: 13),
+          labelStyle:
+              const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+          unselectedLabelStyle:
+              const TextStyle(fontWeight: FontWeight.w400, fontSize: 13),
           tabs: [
-            _tab('Pembelian',  Icons.shopping_bag_outlined, _pembelianFinal.length),
-            _tab('Permintaan', Icons.send_outlined,          _permintaanFinal.length),
+            _tab('Pembelian', Icons.shopping_bag_outlined,
+                _pembelianFinal.length),
+            _tab('Permintaan', Icons.send_outlined, _permintaanFinal.length),
           ],
         ),
       ),
@@ -113,22 +127,22 @@ class _OrdersScreenState extends State<OrdersScreen>
               controller: _tabController,
               children: [
                 _buildList(
-                  data:       _pembelianFinal,
-                  emptyIcon:  Icons.shopping_bag_outlined,
-                  emptyText:  'Belum ada riwayat pembelian',
-                  label:      'Pembelian',
+                  data: _pembelianFinal,
+                  emptyIcon: Icons.shopping_bag_outlined,
+                  emptyText: 'Belum ada riwayat pembelian',
+                  label: 'Pembelian',
                   labelColor: AppColors.blue,
-                  labelIcon:  Icons.shopping_bag_outlined,
-                  idKey:      'Id_Transaksi',
+                  labelIcon: Icons.shopping_bag_outlined,
+                  idKey: 'Id_Transaksi',
                 ),
                 _buildList(
-                  data:       _permintaanFinal,
-                  emptyIcon:  Icons.send_outlined,
-                  emptyText:  'Belum ada riwayat permintaan',
-                  label:      'Permintaan',
+                  data: _permintaanFinal,
+                  emptyIcon: Icons.send_outlined,
+                  emptyText: 'Belum ada riwayat permintaan',
+                  label: 'Permintaan',
                   labelColor: AppColors.primary,
-                  labelIcon:  Icons.send_outlined,
-                  idKey:      'id_permintaan',
+                  labelIcon: Icons.send_outlined,
+                  idKey: 'id_permintaan',
                 ),
               ],
             ),
@@ -151,7 +165,10 @@ class _OrdersScreenState extends State<OrdersScreen>
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text('$count',
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primary)),
+                    style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary)),
               ),
             ],
           ],
@@ -173,13 +190,16 @@ class _OrdersScreenState extends State<OrdersScreen>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(emptyIcon, size: 64, color: AppColors.iconGrey.withOpacity(0.4)),
+            Icon(emptyIcon,
+                size: 64, color: AppColors.iconGrey.withOpacity(0.4)),
             const SizedBox(height: 16),
             Text(emptyText,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 14)),
+                style: const TextStyle(
+                    color: AppColors.textSecondary, fontSize: 14)),
             const SizedBox(height: 8),
             Text('Pesanan aktif ada di tab Pesanan',
-                style: TextStyle(color: AppColors.iconGrey.withOpacity(0.6), fontSize: 12)),
+                style: TextStyle(
+                    color: AppColors.iconGrey.withOpacity(0.6), fontSize: 12)),
           ],
         ),
       );
@@ -191,11 +211,11 @@ class _OrdersScreenState extends State<OrdersScreen>
         padding: const EdgeInsets.all(16),
         itemCount: data.length,
         itemBuilder: (_, i) => _buildCard(
-          order:      data[i],
-          label:      label,
+          order: data[i],
+          label: label,
           labelColor: labelColor,
-          labelIcon:  labelIcon,
-          idKey:      idKey,
+          labelIcon: labelIcon,
+          idKey: idKey,
         ),
       ),
     );
@@ -208,12 +228,27 @@ class _OrdersScreenState extends State<OrdersScreen>
     required IconData labelIcon,
     required String idKey,
   }) {
-    final id        = (order[idKey] ?? order['id_permintaan'] ?? order['Id_Transaksi'] ?? '-').toString();
+    final id =
+        (order[idKey] ?? order['id_permintaan'] ?? order['Id_Transaksi'] ?? '-')
+            .toString();
     final rawStatus = _status(order);
-    final produk    = (order['nama_produk'] ?? (order['produk'] != null ? order['produk']['Nama_Produk'] : null) ?? 'Produk Laut').toString();
-    final tgl       = (order['tanggal_permintaan'] ?? order['Tanggal_Transaksi'] ?? order['Tanggal_Permintaan'] ?? '').toString();
-    final jumlah    = order['jumlah_permintaan'] ?? order['Jumlah'] ?? order['Jumlah_Diminta'] ?? 0;
-    final total     = order['total_harga'] ?? order['estimasi_total'] ?? order['Total_Harga'] ?? 0;
+    final produk = (order['nama_produk'] ??
+            (order['produk'] != null ? order['produk']['Nama_Produk'] : null) ??
+            'Produk Laut')
+        .toString();
+    final tgl = (order['tanggal_permintaan'] ??
+            order['Tanggal_Transaksi'] ??
+            order['Tanggal_Permintaan'] ??
+            '')
+        .toString();
+    final jumlah = order['jumlah_permintaan'] ??
+        order['Jumlah'] ??
+        order['Jumlah_Diminta'] ??
+        0;
+    final total = order['total_harga'] ??
+        order['estimasi_total'] ??
+        order['Total_Harga'] ??
+        0;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -239,7 +274,8 @@ class _OrdersScreenState extends State<OrdersScreen>
                         color: labelColor.withOpacity(0.8))),
               ]),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: _statusColor(rawStatus).withOpacity(0.1),
                   borderRadius: BorderRadius.circular(20),
@@ -256,27 +292,57 @@ class _OrdersScreenState extends State<OrdersScreen>
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Divider(height: 1, color: AppColors.divider),
           ),
-          _row(Icons.set_meal_outlined,      '$produk ($jumlah kg)'),
+          _row(Icons.set_meal_outlined, '$produk ($jumlah kg)'),
           const SizedBox(height: 6),
-          _row(Icons.payments_outlined,      'Total: Rp ${_rp(total)}'),
+          _row(Icons.payments_outlined, 'Total: Rp ${_rp(total)}'),
           const SizedBox(height: 6),
-          _row(Icons.calendar_today_outlined, tgl.length >= 10 ? tgl.substring(0, 10) : (tgl.isEmpty ? '-' : tgl)),
+          _row(
+              Icons.calendar_today_outlined,
+              tgl.length >= 10
+                  ? tgl.substring(0, 10)
+                  : (tgl.isEmpty ? '-' : tgl)),
 
-          // Tombol Detail Pesanan
+          // Tombol Detail Pesanan & Riwayat Lacak
           const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () => _showDetailPesanan(order),
-              icon: const Icon(Icons.info_outline, size: 13),
-              label: const Text('Detail Pesanan', style: TextStyle(fontSize: 11)),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.blue,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                side: const BorderSide(color: AppColors.blue),
-                padding: const EdgeInsets.symmetric(vertical: 6),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _showDetailPesanan(order, id),
+                  icon: const Icon(Icons.info_outline, size: 13),
+                  label: const Text('Detail', style: TextStyle(fontSize: 11)),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.blue,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
+                    side: const BorderSide(color: AppColors.blue),
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                  ),
+                ),
               ),
-            ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          TrackingScreen(idPesanan: id, isProdusen: false),
+                    ),
+                  ),
+                  icon: const Icon(Icons.timeline, size: 13),
+                  label: const Text('Riwayat Lacak',
+                      style: TextStyle(fontSize: 11)),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
+                    side: BorderSide(color: AppColors.primary),
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                  ),
+                ),
+              ),
+            ],
           ),
 
           // Info tambahan jika ditolak
@@ -290,7 +356,9 @@ class _OrdersScreenState extends State<OrdersScreen>
               ),
               child: Row(
                 children: [
-                  Icon(Icons.info_outline, size: 13, color: AppColors.statusRejected.withOpacity(0.8)),
+                  Icon(Icons.info_outline,
+                      size: 13,
+                      color: AppColors.statusRejected.withOpacity(0.8)),
                   const SizedBox(width: 6),
                   Text('Pesanan ini ditolak oleh produsen',
                       style: TextStyle(
@@ -305,7 +373,7 @@ class _OrdersScreenState extends State<OrdersScreen>
     );
   }
 
-  void _showDetailPesanan(dynamic order) {
+  void _showDetailPesanan(dynamic order, String id) {
     final namaPemesan = (order['nama_pemesan'] ?? '').toString();
     final noTelp = (order['no_telp'] ?? '').toString();
     final alamat = (order['alamat_pemesan'] ?? '').toString();
@@ -319,19 +387,33 @@ class _OrdersScreenState extends State<OrdersScreen>
           children: [
             Icon(Icons.person_outline, color: AppColors.blue),
             SizedBox(width: 8),
-            Text('Detail Pesanan', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text('Detail Pesanan',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           ],
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _rowDialog(Icons.person, 'Nama Pemesan', namaPemesan.isNotEmpty ? namaPemesan : mitraNama),
-            const SizedBox(height: 12),
-            _rowDialog(Icons.phone, 'No. Telepon', noTelp.isNotEmpty ? noTelp : '-'),
-            const SizedBox(height: 12),
-            _rowDialog(Icons.location_on, 'Alamat', alamat.isNotEmpty ? alamat : '-'),
-          ],
+        content: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _rowDialog(Icons.person, 'Nama Pemesan',
+                    namaPemesan.isNotEmpty ? namaPemesan : mitraNama),
+                const SizedBox(height: 12),
+                _rowDialog(Icons.phone, 'No. Telepon',
+                    noTelp.isNotEmpty ? noTelp : '-'),
+                const SizedBox(height: 12),
+                _rowDialog(Icons.location_on, 'Alamat',
+                    alamat.isNotEmpty ? alamat : '-'),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 14),
+                  child: Divider(height: 1, color: AppColors.divider),
+                ),
+                TrackingHistorySection(idPesanan: id, isProdusen: false),
+              ],
+            ),
+          ),
         ),
         actions: [
           TextButton(
@@ -352,9 +434,13 @@ class _OrdersScreenState extends State<OrdersScreen>
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+            Text(label,
+                style: const TextStyle(
+                    fontSize: 11, color: AppColors.textSecondary)),
             const SizedBox(height: 2),
-            Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+            Text(value,
+                style:
+                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
           ],
         ),
       ],

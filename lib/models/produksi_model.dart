@@ -25,19 +25,21 @@ class ProduksiModel {
 
   double get totalHarga => jumlahKg * hargaPerKg;
 
+  String get namaProduksi => jenisProduk;
+
   factory ProduksiModel.fromJson(Map<String, dynamic> e) => ProduksiModel(
-        id:            e['Id_Produk']?.toString() ?? e['Id_Produksi']?.toString() ?? '',
-        tanggal:       (e['Dibuat_Pada'] ?? '').toString().length >= 10
-                           ? e['Dibuat_Pada'].toString().substring(0, 10)
-                           : '',
-        kategori:      _extractKategori(e['Nama_Produk'] ?? ''),
-        jenisProduk:   e['Nama_Produk']    ?? '',
-        jumlahKg:      double.tryParse((e['Jumlah_Stok'] ?? 0).toString()) ?? 0,
-        hargaPerKg:    double.tryParse((e['Harga_Produksi'] ?? 0).toString()) ?? 0,
+        id: e['Id_Produk']?.toString() ?? e['Id_Produksi']?.toString() ?? '',
+        tanggal: (e['Dibuat_Pada'] ?? '').toString().length >= 10
+            ? e['Dibuat_Pada'].toString().substring(0, 10)
+            : '',
+        kategori: _extractKategori(e['Nama_Produk'] ?? ''),
+        jenisProduk: e['Nama_Produk'] ?? '',
+        jumlahKg: double.tryParse((e['Jumlah_Stok'] ?? 0).toString()) ?? 0,
+        hargaPerKg: double.tryParse((e['Harga_Produksi'] ?? 0).toString()) ?? 0,
         lokasiTangkap: e['Lokasi_Tangkap'] ?? '',
-        catatan:       e['Catatan']        ?? '',
-        gambar:        e['Gambar'],
-        gambarUrl:     e['gambar_url'],
+        catatan: e['Catatan'] ?? '',
+        gambar: e['Gambar'],
+        gambarUrl: e['gambar_url'],
       );
 
   static String _extractKategori(String namaProduk) {
@@ -48,10 +50,10 @@ class ProduksiModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'Nama_Produk':    jenisProduk,
+        'Nama_Produk': jenisProduk,
         'Harga_Produksi': hargaPerKg.toInt(),
-        'Jumlah_Stok':    jumlahKg.toInt(),
+        'Jumlah_Stok': jumlahKg.toInt(),
         'Lokasi_Tangkap': lokasiTangkap,
-        'Catatan':        catatan,
+        'Catatan': catatan,
       };
 }

@@ -7,7 +7,7 @@ class ProdusenModel {
   final String id, nama, noHp, alamat, jenisUsaha;
 
   String get email => '';
-  bool   get aktif => true;
+  bool get aktif => true;
 
   ProdusenModel({
     required this.id,
@@ -18,19 +18,19 @@ class ProdusenModel {
   });
 
   factory ProdusenModel.fromJson(Map<String, dynamic> j) => ProdusenModel(
-        id:         j['Id_Produsen']   ?? '',
-        nama:       j['Nama_Produsen'] ?? '',
-        noHp:       j['No_HP']         ?? '',
-        alamat:     j['Alamat']        ?? '',
-        jenisUsaha: j['Jenis_Usaha']   ?? '',
+        id: j['Id_Produsen'] ?? '',
+        nama: j['Nama_Produsen'] ?? '',
+        noHp: j['No_HP'] ?? '',
+        alamat: j['Alamat'] ?? '',
+        jenisUsaha: j['Jenis_Usaha'] ?? '',
       );
 }
 
 class MitraModel {
   final String id, nama, noHp, alamat;
 
-  String get namaUsaha  => nama;
-  String get kontak     => noHp;
+  String get namaUsaha => nama;
+  String get kontak => noHp;
   String get jenisUsaha => '';
 
   MitraModel({
@@ -41,10 +41,10 @@ class MitraModel {
   });
 
   factory MitraModel.fromJson(Map<String, dynamic> j) => MitraModel(
-        id:     j['Id_Mitra']   ?? '',
-        nama:   j['Nama_Mitra'] ?? '',
-        noHp:   j['No_HP']      ?? '',
-        alamat: j['Alamat']     ?? '',
+        id: j['Id_Mitra'] ?? '',
+        nama: j['Nama_Mitra'] ?? '',
+        noHp: j['No_HP'] ?? '',
+        alamat: j['Alamat'] ?? '',
       );
 }
 
@@ -55,12 +55,12 @@ class ProduksiModel {
   final String? lokasiTangkap;
   final DateTime dibuatPada;
 
-  String   get produk     => namaProduk;
-  double   get jumlahKg   => jumlahStok.toDouble();
-  double   get hargaPerKg => hargaProduksi;
-  double   get totalHarga => jumlahStok * hargaProduksi;
-  String   get statusStok => jumlahStok > 0 ? 'Tersedia' : 'Habis';
-  DateTime get tanggal    => dibuatPada;
+  String get produk => namaProduk;
+  double get jumlahKg => jumlahStok.toDouble();
+  double get hargaPerKg => hargaProduksi;
+  double get totalHarga => jumlahStok * hargaProduksi;
+  String get statusStok => jumlahStok > 0 ? 'Tersedia' : 'Habis';
+  DateTime get tanggal => dibuatPada;
 
   ProduksiModel({
     required this.id,
@@ -84,14 +84,14 @@ class ProduksiModel {
         : (j['Id_Produsen'] ?? '');
 
     return ProduksiModel(
-      id:            j['Id_Produksi']   ?? '',
-      produsenId:    produsenId,
-      produsenNama:  produsenNama,
-      namaProduk:    j['Nama_Produk']   ?? '',
-      jumlahStok:    j['Jumlah_Stok']  ?? 0,
+      id: j['Id_Produksi'] ?? '',
+      produsenId: produsenId,
+      produsenNama: produsenNama,
+      namaProduk: j['Nama_Produk'] ?? '',
+      jumlahStok: j['Jumlah_Stok'] ?? 0,
       hargaProduksi: double.tryParse(j['Harga_Produksi'].toString()) ?? 0,
       lokasiTangkap: j['Lokasi_Tangkap'],
-      dibuatPada:    DateTime.tryParse(j['Dibuat_Pada'] ?? '') ?? DateTime.now(),
+      dibuatPada: DateTime.tryParse(j['Dibuat_Pada'] ?? '') ?? DateTime.now(),
     );
   }
 }
@@ -120,15 +120,23 @@ class TransaksiModel {
 
   // ✅ FIX: Baca field sesuai response API baru dari AdminController
   factory TransaksiModel.fromJson(Map<String, dynamic> j) => TransaksiModel(
-        id:              j['id']             ?? j['Id_Transaksi'] ?? j['id_permintaan'] ?? '',
-        produsenNama:    j['nama_produsen']  ?? j['Nama_Produsen'] ?? '-',
-        mitraNama:       j['nama_mitra']     ?? j['Nama_Mitra']    ?? '-',
-        produk:          j['nama_produk']    ?? j['Nama_Produk']   ?? '-',
-        jumlah:          double.tryParse((j['jumlah'] ?? j['Jumlah'] ?? 0).toString()) ?? 0,
-        totalHarga:      double.tryParse((j['total_harga'] ?? j['Total_Harga'] ?? 0).toString()) ?? 0,
-        status:          j['status']         ?? j['Status']        ?? '-',
-        tanggal:         DateTime.tryParse((j['tanggal'] ?? j['Tanggal_Transaksi'] ?? j['tanggal_permintaan'] ?? '').toString()) ?? DateTime.now(),
-        jenis:           j['jenis']          ?? 'pembelian',
+        id: j['id'] ?? j['Id_Transaksi'] ?? j['id_permintaan'] ?? '',
+        produsenNama: j['nama_produsen'] ?? j['Nama_Produsen'] ?? '-',
+        mitraNama: j['nama_mitra'] ?? j['Nama_Mitra'] ?? '-',
+        produk: j['nama_produk'] ?? j['Nama_Produk'] ?? '-',
+        jumlah:
+            double.tryParse((j['jumlah'] ?? j['Jumlah'] ?? 0).toString()) ?? 0,
+        totalHarga: double.tryParse(
+                (j['total_harga'] ?? j['Total_Harga'] ?? 0).toString()) ??
+            0,
+        status: j['status'] ?? j['Status'] ?? '-',
+        tanggal: DateTime.tryParse((j['tanggal'] ??
+                    j['Tanggal_Transaksi'] ??
+                    j['tanggal_permintaan'] ??
+                    '')
+                .toString()) ??
+            DateTime.now(),
+        jenis: j['jenis'] ?? 'pembelian',
         konfirmasiMitra: j['konfirmasi_mitra'],
         konfirmasiAdmin: j['konfirmasi_admin'],
       );
@@ -137,37 +145,40 @@ class TransaksiModel {
 // ─── Provider ─────────────────────────────────────────────────────────────────
 
 class AdminProvider extends ChangeNotifier {
-  List<ProdusenModel>  _produsenList  = [];
-  List<MitraModel>     _mitraList     = [];
-  List<ProduksiModel>  _produksiList  = [];
+  List<ProdusenModel> _produsenList = [];
+  List<MitraModel> _mitraList = [];
+  List<ProduksiModel> _produksiList = [];
   List<TransaksiModel> _transaksiList = [];
+  List<dynamic> _pembayaranList = [];
 
-  bool    _isLoading = false;
+  bool _isLoading = false;
   String? _error;
 
-  int    _totalProdusen     = 0;
-  int    _totalMitra        = 0;
-  int    _totalProduksi     = 0;
-  int    _totalTransaksi    = 0;
-  int    _transaksiMenunggu = 0;
-  double _totalPendapatan   = 0;
+  int _totalProdusen = 0;
+  int _totalMitra = 0;
+  int _totalProduksi = 0;
+  int _totalTransaksi = 0;
+  int _transaksiMenunggu = 0;
+  double _totalPendapatan = 0;
 
   // ✅ Tambah: transaksi terbaru dari dashboard
   List<TransaksiModel> _transaksiTerbaru = [];
 
-  List<ProdusenModel>  get produsenList      => List.unmodifiable(_produsenList);
-  List<MitraModel>     get mitraList         => List.unmodifiable(_mitraList);
-  List<ProduksiModel>  get produksiList      => List.unmodifiable(_produksiList);
-  List<TransaksiModel> get transaksiList     => List.unmodifiable(_transaksiList);
-  List<TransaksiModel> get transaksiTerbaru  => List.unmodifiable(_transaksiTerbaru);
-  bool                 get isLoading         => _isLoading;
-  String?              get error             => _error;
-  int                  get totalProdusen     => _totalProdusen;
-  int                  get totalMitra        => _totalMitra;
-  int                  get totalProduksi     => _totalProduksi;
-  int                  get totalTransaksi    => _totalTransaksi;
-  int                  get transaksiMenunggu => _transaksiMenunggu;
-  double               get totalPendapatan   => _totalPendapatan;
+  List<ProdusenModel> get produsenList => List.unmodifiable(_produsenList);
+  List<MitraModel> get mitraList => List.unmodifiable(_mitraList);
+  List<ProduksiModel> get produksiList => List.unmodifiable(_produksiList);
+  List<TransaksiModel> get transaksiList => List.unmodifiable(_transaksiList);
+  List<TransaksiModel> get transaksiTerbaru =>
+      List.unmodifiable(_transaksiTerbaru);
+  List<dynamic> get pembayaranList => List.unmodifiable(_pembayaranList);
+  bool get isLoading => _isLoading;
+  String? get error => _error;
+  int get totalProdusen => _totalProdusen;
+  int get totalMitra => _totalMitra;
+  int get totalProduksi => _totalProduksi;
+  int get totalTransaksi => _totalTransaksi;
+  int get transaksiMenunggu => _transaksiMenunggu;
+  double get totalPendapatan => _totalPendapatan;
 
   // ── Load semua data ───────────────────────────────────────
 
@@ -182,6 +193,7 @@ class AdminProvider extends ChangeNotifier {
       loadMitra(),
       loadProduksi(),
       loadTransaksi(),
+      loadPembayaran(),
     ]);
 
     _isLoading = false;
@@ -194,12 +206,12 @@ class AdminProvider extends ChangeNotifier {
     final result = await MitraApiService.adminGetDashboard();
     if (result['success'] == true) {
       final d = result['data'];
-      _totalProdusen     = d['total_produsen']    ?? 0;
-      _totalMitra        = d['total_mitra']        ?? 0;
-      _totalProduksi     = d['total_produksi']     ?? 0;
-      _totalTransaksi    = d['total_transaksi']    ?? 0;
+      _totalProdusen = d['total_produsen'] ?? 0;
+      _totalMitra = d['total_mitra'] ?? 0;
+      _totalProduksi = d['total_produksi'] ?? 0;
+      _totalTransaksi = d['total_transaksi'] ?? 0;
       _transaksiMenunggu = d['transaksi_menunggu'] ?? 0;
-      _totalPendapatan   = double.tryParse(d['total_pendapatan'].toString()) ?? 0;
+      _totalPendapatan = double.tryParse(d['total_pendapatan'].toString()) ?? 0;
 
       // ✅ Load transaksi terbaru dari dashboard response
       if (d['transaksi_terbaru'] != null) {
@@ -233,8 +245,12 @@ class AdminProvider extends ChangeNotifier {
     required String jenisUsaha,
   }) async {
     final result = await MitraApiService.adminTambahProdusen(
-      nama: nama, username: username, password: password,
-      noHp: noHp, alamat: alamat, jenisUsaha: jenisUsaha,
+      nama: nama,
+      username: username,
+      password: password,
+      noHp: noHp,
+      alamat: alamat,
+      jenisUsaha: jenisUsaha,
     );
     if (result['success'] == true) await loadProdusen();
     return result;
@@ -249,8 +265,12 @@ class AdminProvider extends ChangeNotifier {
     String? password,
   }) async {
     final result = await MitraApiService.adminUpdateProdusen(
-      id: id, nama: nama, noHp: noHp,
-      alamat: alamat, jenisUsaha: jenisUsaha, password: password,
+      id: id,
+      nama: nama,
+      noHp: noHp,
+      alamat: alamat,
+      jenisUsaha: jenisUsaha,
+      password: password,
     );
     if (result['success'] == true) await loadProdusen();
     return result;
@@ -272,9 +292,8 @@ class AdminProvider extends ChangeNotifier {
   Future<void> loadMitra() async {
     final result = await MitraApiService.adminGetMitra();
     if (result['success'] == true) {
-      _mitraList = (result['data'] as List)
-          .map((e) => MitraModel.fromJson(e))
-          .toList();
+      _mitraList =
+          (result['data'] as List).map((e) => MitraModel.fromJson(e)).toList();
       notifyListeners();
     }
   }
@@ -304,7 +323,7 @@ class AdminProvider extends ChangeNotifier {
   }
 
   void tambahProduksi(ProduksiModel p) => notifyListeners();
-  void hapusProduksi(String id)        => notifyListeners();
+  void hapusProduksi(String id) => notifyListeners();
 
   // ── Transaksi ─────────────────────────────────────────────
 
@@ -316,6 +335,28 @@ class AdminProvider extends ChangeNotifier {
           .toList();
       notifyListeners();
     }
+  }
+
+  Future<void> loadPembayaran() async {
+    final result = await MitraApiService.adminGetPembayaran();
+    if (result['success'] == true) {
+      _pembayaranList = List<dynamic>.from(result['data'] ?? []);
+      notifyListeners();
+    }
+  }
+
+  Future<Map<String, dynamic>> validasiPembayaran(
+    String id,
+    String jenis,
+    String action,
+  ) async {
+    final result = await MitraApiService.adminValidasiPembayaran(
+      id,
+      jenis,
+      action,
+    );
+    if (result['success'] == true) await loadPembayaran();
+    return result;
   }
 
   void konfirmasiPembayaran(String id, bool dikonfirmasi) => notifyListeners();

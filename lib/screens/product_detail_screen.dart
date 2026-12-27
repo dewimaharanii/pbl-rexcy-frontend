@@ -8,18 +8,19 @@ import '../widgets/shared_widget.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final ProductModel product;
-  const ProductDetailScreen({Key? key, required this.product}) : super(key: key);
+  const ProductDetailScreen({Key? key, required this.product})
+      : super(key: key);
   @override
   State<ProductDetailScreen> createState() => _ProductDetailScreenState();
 }
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
-  int _qty = 1;           // untuk keranjang (dibatasi stok)
+  int _qty = 1; // untuk keranjang (dibatasi stok)
   int _qtyPermintaan = 1; // untuk permintaan ke produsen (boleh melebihi stok)
   bool _isLoading = false;
 
-  String _formatRp(int val) => 'Rp ${val.toString().replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => '.')}';
+  String _formatRp(int val) =>
+      'Rp ${val.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => '.')}';
 
   // ✅ Validasi stok kosong sebelum lanjut
   bool get _isStokHabis => widget.product.stock <= 0;
@@ -50,7 +51,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('${widget.product.name} x$_qty kg ditambahkan ke keranjang'),
+        content:
+            Text('${widget.product.name} x$_qty kg ditambahkan ke keranjang'),
         backgroundColor: AppColors.blue,
         duration: const Duration(seconds: 2),
       ),
@@ -62,7 +64,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     final confirmed = await showConfirmDialog(
       context,
       title: 'Ajukan Permintaan',
-      message: 'Ajukan permintaan pembelian ${widget.product.name} x$_qtyPermintaan kg ke produsen?',
+      message:
+          'Ajukan permintaan pembelian ${widget.product.name} x$_qtyPermintaan kg ke produsen?',
       confirmLabel: 'Ajukan',
     );
     if (!confirmed) return;
@@ -92,7 +95,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     if (result['success'] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Berhasil! Permintaan ${widget.product.name} x$_qtyPermintaan kg dikirim ke produsen'),
+          content: Text(
+              'Berhasil! Permintaan ${widget.product.name} x$_qtyPermintaan kg dikirim ke produsen'),
           backgroundColor: AppColors.successGreen,
           duration: const Duration(seconds: 2),
         ),
@@ -131,7 +135,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   ClipRRect(
-                    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(0)),
+                    borderRadius:
+                        const BorderRadius.vertical(bottom: Radius.circular(0)),
                     child: Image.network(
                       p.image,
                       width: double.infinity,
@@ -140,7 +145,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       errorBuilder: (_, __, ___) => Container(
                         height: 260,
                         color: AppColors.borderCard,
-                        child: const Icon(Icons.set_meal, size: 80, color: AppColors.iconGrey),
+                        child: const Icon(Icons.set_meal,
+                            size: 80, color: AppColors.iconGrey),
                       ),
                     ),
                   ),
@@ -162,21 +168,36 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           ],
                         ),
                         const SizedBox(height: 4),
+                        Text(
+                          'Nama Produksi: ${p.name}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
                         // ✅ Tampilkan label "Stok Habis" jika stok 0
                         Row(
                           children: [
                             Text(
-                              _isStokHabis ? 'Stok Habis' : 'Stok Tersedia : ${p.stock} kg',
+                              _isStokHabis
+                                  ? 'Stok Habis'
+                                  : 'Stok Tersedia : ${p.stock} kg',
                               style: TextStyle(
-                                color: _isStokHabis ? AppColors.deleteRed : AppColors.textSecondary,
+                                color: _isStokHabis
+                                    ? AppColors.deleteRed
+                                    : AppColors.textSecondary,
                                 fontSize: 13,
-                                fontWeight: _isStokHabis ? FontWeight.w600 : FontWeight.normal,
+                                fontWeight: _isStokHabis
+                                    ? FontWeight.w600
+                                    : FontWeight.normal,
                               ),
                             ),
                             if (_isStokHabis) ...[
                               const SizedBox(width: 6),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: AppColors.deleteRed.withOpacity(0.1),
                                   borderRadius: BorderRadius.circular(20),
@@ -218,12 +239,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                 children: [
                                   _QtyBtn(
                                     icon: Icons.remove,
-                                    onTap: _isStokHabis ? null : () {
-                                      if (_qty > 1) setState(() => _qty--);
-                                    },
+                                    onTap: _isStokHabis
+                                        ? null
+                                        : () {
+                                            if (_qty > 1)
+                                              setState(() => _qty--);
+                                          },
                                   ),
                                   Container(
-                                    margin: const EdgeInsets.symmetric(horizontal: 16),
+                                    margin: const EdgeInsets.symmetric(
+                                        horizontal: 16),
                                     child: Text('$_qty Kg',
                                         style: const TextStyle(
                                             fontSize: 16,
@@ -232,9 +257,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   ),
                                   _QtyBtn(
                                     icon: Icons.add,
-                                    onTap: _isStokHabis ? null : () {
-                                      if (_qty < p.stock) setState(() => _qty++);
-                                    },
+                                    onTap: _isStokHabis
+                                        ? null
+                                        : () {
+                                            if (_qty < p.stock)
+                                              setState(() => _qty++);
+                                          },
                                   ),
                                 ],
                               ),
@@ -248,7 +276,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           decoration: BoxDecoration(
                             color: AppColors.bgCard,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.blue.withOpacity(0.3)),
+                            border: Border.all(
+                                color: AppColors.blue.withOpacity(0.3)),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -268,11 +297,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   _QtyBtn(
                                     icon: Icons.remove,
                                     onTap: () {
-                                      if (_qtyPermintaan > 1) setState(() => _qtyPermintaan--);
+                                      if (_qtyPermintaan > 1)
+                                        setState(() => _qtyPermintaan--);
                                     },
                                   ),
                                   Container(
-                                    margin: const EdgeInsets.symmetric(horizontal: 16),
+                                    margin: const EdgeInsets.symmetric(
+                                        horizontal: 16),
                                     child: Text('$_qtyPermintaan Kg',
                                         style: const TextStyle(
                                             fontSize: 16,
@@ -282,7 +313,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   _QtyBtn(
                                     icon: Icons.add,
                                     // Tidak ada batas maksimal
-                                    onTap: () => setState(() => _qtyPermintaan++),
+                                    onTap: () =>
+                                        setState(() => _qtyPermintaan++),
                                   ),
                                 ],
                               ),
@@ -304,7 +336,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   const Text('Harga per kg',
-                                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                                      style: TextStyle(
+                                          fontSize: 12,
+                                          color: AppColors.textSecondary)),
                                   Text(_formatRp(p.price),
                                       style: const TextStyle(
                                           fontSize: 15,
@@ -316,7 +350,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   const Text('Total harga',
-                                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                                      style: TextStyle(
+                                          fontSize: 12,
+                                          color: AppColors.textSecondary)),
                                   Text(_formatRp(p.price * _qty),
                                       style: const TextStyle(
                                           fontSize: 15,
@@ -351,7 +387,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             fontWeight: FontWeight.bold,
                             color: AppColors.textPrimary)),
                     Text('$_qty Kg dipilih',
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                        style: const TextStyle(
+                            color: AppColors.textSecondary, fontSize: 13)),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -362,11 +399,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         height: 48,
                         child: OutlinedButton.icon(
                           // ✅ Disable tombol jika stok habis atau loading
-                          onPressed: (_isLoading || _isStokHabis) ? null : _requestToProdusen,
+                          onPressed: (_isLoading || _isStokHabis)
+                              ? null
+                              : _requestToProdusen,
                           icon: _isLoading
                               ? const SizedBox(
-                                  width: 16, height: 16,
-                                  child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.blue),
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2, color: AppColors.blue),
                                 )
                               : const Icon(Icons.send_outlined, size: 16),
                           label: Text(
@@ -375,15 +416,21 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                 : _isStokHabis
                                     ? 'Stok Habis'
                                     : 'Minta ke Produsen',
-                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                            style: const TextStyle(
+                                fontSize: 13, fontWeight: FontWeight.w600),
                           ),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: _isStokHabis ? AppColors.iconGrey : AppColors.blue,
+                            foregroundColor: _isStokHabis
+                                ? AppColors.iconGrey
+                                : AppColors.blue,
                             side: BorderSide(
-                              color: _isStokHabis ? AppColors.iconGrey : AppColors.blue,
+                              color: _isStokHabis
+                                  ? AppColors.iconGrey
+                                  : AppColors.blue,
                               width: 1.5,
                             ),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12)),
                           ),
                         ),
                       ),
@@ -394,16 +441,22 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         height: 48,
                         child: ElevatedButton.icon(
                           // ✅ Disable tombol jika stok habis
-                          onPressed: (_isLoading || _isStokHabis) ? null : _addToCart,
-                          icon: const Icon(Icons.shopping_cart_outlined, size: 16),
+                          onPressed:
+                              (_isLoading || _isStokHabis) ? null : _addToCart,
+                          icon: const Icon(Icons.shopping_cart_outlined,
+                              size: 16),
                           label: Text(
                             _isStokHabis ? 'Stok Habis' : 'Tambah ke Keranjang',
-                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                            style: const TextStyle(
+                                fontSize: 13, fontWeight: FontWeight.w600),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: _isStokHabis ? AppColors.iconGrey : AppColors.blue,
+                            backgroundColor: _isStokHabis
+                                ? AppColors.iconGrey
+                                : AppColors.blue,
                             foregroundColor: AppColors.white,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12)),
                           ),
                         ),
                       ),

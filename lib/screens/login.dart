@@ -50,7 +50,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     final username = _emailCtrl.text.trim();
-    final password = _passCtrl.text.trim();
+    final password = _passCtrl.text;
 
     try {
       // ── Admin ──────────────────────────────────────────
@@ -106,6 +106,7 @@ class _LoginScreenState extends State<LoginScreen> {
           phone:    userData['No_HP']      ?? '',
           password: '',
           role:     'mitra',
+          alamat:   userData['Alamat']     ?? '',
         ));
         if (!mounted) return;
         Navigator.pushAndRemoveUntil(

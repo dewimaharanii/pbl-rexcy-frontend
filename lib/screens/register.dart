@@ -58,9 +58,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     if (_nameCtrl.text.trim().isEmpty ||
         _emailCtrl.text.trim().isEmpty ||
-        _passCtrl.text.isEmpty) {
+        _passCtrl.text.isEmpty ||
+        _alamatCtrl.text.trim().isEmpty) {
       setState(() {
-        _errorMsg  = 'Nama, email, dan password wajib diisi';
+        _errorMsg  = 'Nama, email, alamat, dan password wajib diisi';
         _isLoading = false;
       });
       return;
@@ -87,6 +88,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         nama:     _nameCtrl.text.trim(),
         email:    _emailCtrl.text.trim(), // ← ini jadi Username di backend
         noHp:     _phoneCtrl.text.trim(),
+        alamat:   _alamatCtrl.text.trim(),
         password: _passCtrl.text,
       );
 

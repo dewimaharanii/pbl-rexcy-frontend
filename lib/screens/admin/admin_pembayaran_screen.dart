@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:provider/provider.dart';
+import '../../providers/admin_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/shared_widget.dart';
 
@@ -13,54 +12,15 @@ class AdminPembayaranScreen extends StatefulWidget {
 }
 
 class _AdminPembayaranScreenState extends State<AdminPembayaranScreen> {
-  List<dynamic> _listPembayaran = [];
-  bool _isLoading = true;
-  String _errorMessage = ''; 
-
-  // Sesuaikan dengan IP komputermu
-  final String baseUrl = 'http://192.168.1.16:8000/api'; 
-  final String storageUrl = 'http://192.168.1.16:8000/storage/';
+  final String baseUrl = 'http://172.19.39.225:8000/api';
 
   @override
   void initState() {
     super.initState();
-    _loadData();
-  }
-
-  Future<void> _loadData() async {
-    setState(() { _isLoading = true; _errorMessage = ''; });
-    final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('admin_token') ?? prefs.getString('token') ?? '';
-
-    if (token.isEmpty) {
-      setState(() {
-        _errorMessage = "GAGAL AKSES: Token tidak ditemukan. Silakan Login ulang!";
-        _isLoading = false;
-      });
-      return;
-    }
-
-    try {
-      final res = await http.get(
-        Uri.parse('$baseUrl/admin/pembayaran-pending'),
-        headers: {'Authorization': 'Bearer $token', 'Accept': 'application/json'},
-      );
-
-      if (res.statusCode == 200) {
-        final data = jsonDecode(res.body);
-        if (data['success'] == true) {
-          setState(() => _listPembayaran = data['data'] ?? []);
-        } else {
-          setState(() => _errorMessage = data['message']);
-        }
-      } else {
-        setState(() => _errorMessage = "ERROR SERVER (${res.statusCode}):\n${res.body}");
-      }
-    } catch (e) {
-      setState(() => _errorMessage = "GAGAL KONEKSI:\nDetail: $e");
-    } finally {
-      setState(() => _isLoading = false);
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<AdminProvider>().loadPembayaran();
+    });
   }
 
   Future<void> _validasi(String id, String jenis, String action) async {
@@ -73,33 +33,22 @@ class _AdminPembayaranScreenState extends State<AdminPembayaranScreen> {
       confirmLabel: action == 'terima' ? 'Konfirmasi' : 'Tolak',
       confirmColor: action == 'terima' ? AppColors.primary : AppColors.error,
     );
-    if (!confirmed) return;
-    final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('admin_token') ?? prefs.getString('token') ?? '';
+    if (!confirmed || !mounted) return;
 
-    try {
-      final res = await http.post(
-        Uri.parse('$baseUrl/admin/pembayaran/validasi/$jenis/$id'),
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Accept': 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: jsonEncode({'action': action}),
-      );
+    final result = await context
+        .read<AdminProvider>()
+        .validasiPembayaran(id, jenis, action);
+    if (!mounted) return;
 
-      final data = jsonDecode(res.body);
-      if (data['success'] == true) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(action == 'terima' ? 'Pembayaran Dikonfirmasi!' : 'Pembayaran Ditolak!'),
-          backgroundColor: action == 'terima' ? AppColors.successGreen : AppColors.deleteRed,
-        ));
-        _loadData(); 
-      }
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
-    }
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(result['success'] == true
+          ? (action == 'terima'
+              ? 'Pembayaran Dikonfirmasi!'
+              : 'Pembayaran Ditolak!')
+          : (result['message'] ?? 'Gagal memvalidasi pembayaran')),
+      backgroundColor:
+          action == 'terima' ? AppColors.successGreen : AppColors.deleteRed,
+    ));
   }
 
   void _lihatBuktiDialog(String? imagePath, {String? buktiUrl}) {
@@ -122,13 +71,18 @@ class _AdminPembayaranScreenState extends State<AdminPembayaranScreen> {
                   children: [
                     const Icon(Icons.broken_image, color: Colors.red, size: 50),
                     const SizedBox(height: 8),
-                    Text('Gagal memuat: $url', style: const TextStyle(color: Colors.red, fontSize: 12)),
+                    Text('Gagal memuat: $url',
+                        style:
+                            const TextStyle(color: Colors.red, fontSize: 12)),
                   ],
                 ),
               )
-            : const Text('Tidak ada gambar bukti pembayaran yang diunggah. (Data di Database kosong)'),
+            : const Text(
+                'Tidak ada gambar bukti pembayaran yang diunggah. (Data di Database kosong)'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Tutup')),
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Tutup')),
         ],
       ),
     );
@@ -136,7 +90,8 @@ class _AdminPembayaranScreenState extends State<AdminPembayaranScreen> {
 
   String _formatRp(dynamic val) {
     final num = int.tryParse(val.toString()) ?? 0;
-    return num.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => '.');
+    return num.toString()
+        .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => '.');
   }
 
   String _formatTgl(dynamic val) {
@@ -151,37 +106,56 @@ class _AdminPembayaranScreenState extends State<AdminPembayaranScreen> {
   }
 
   Widget _buildListContent(String filterJenis) {
-    final filteredList = _listPembayaran.where((item) => item['jenis'].toString().toUpperCase() == filterJenis).toList();
+    final pembayaran = context.watch<AdminProvider>().pembayaranList;
+    final filteredList = pembayaran
+        .where((item) => item['jenis'].toString().toUpperCase() == filterJenis)
+        .toList();
 
     if (filteredList.isEmpty) {
       return Center(
-        child: Text('Belum ada riwayat $filterJenis', 
-        style: const TextStyle(color: AppColors.textSecondary, fontSize: 16)),
+        child: Text('Belum ada riwayat $filterJenis',
+            style:
+                const TextStyle(color: AppColors.textSecondary, fontSize: 16)),
       );
     }
 
     return RefreshIndicator(
-      onRefresh: _loadData,
+      onRefresh: () => context.read<AdminProvider>().loadPembayaran(),
       child: ListView.builder(
         padding: const EdgeInsets.all(24),
         itemCount: filteredList.length,
         itemBuilder: (context, index) {
           final item = filteredList[index];
           final jenis = item['jenis'].toString().toUpperCase();
-          
-          final rawStatus = item['status']?.toString() ?? 'Menunggu Konfirmasi';
-          Color statusColor = AppColors.warning;
-          String statusLabel = 'Menunggu Validasi';
-          bool isPending = true;
 
-          if (rawStatus.toLowerCase() == 'dikonfirmasi') {
+          final rawStatus = (item['status']?.toString() ?? '').toLowerCase();
+          final bukti = item['bukti']?.toString() ?? '';
+          final metode = item['metode_pembayaran']?.toString() ?? '';
+          final orderId = item['order_id']?.toString() ?? '';
+          final dibayarPada = item['dibayar_pada'];
+
+          // Pembayaran manual lama = ada foto bukti transfer & masih menunggu admin.
+          // Pembayaran Midtrans tidak punya bukti, jadi tidak pernah memakai tombol validasi.
+          final bool isLegacyPending =
+              rawStatus == 'menunggu konfirmasi' && bukti.isNotEmpty;
+
+          Color statusColor = AppColors.warning;
+          String statusLabel = 'Menunggu Pembayaran';
+
+          if (rawStatus == 'dikonfirmasi' ||
+              rawStatus == 'lunas' ||
+              rawStatus == 'dibayar') {
             statusColor = AppColors.successGreen;
-            statusLabel = 'Dikonfirmasi';
-            isPending = false;
-          } else if (rawStatus.toLowerCase() == 'ditolak') {
+            statusLabel = 'Lunas';
+          } else if (rawStatus == 'ditolak' ||
+              rawStatus == 'gagal' ||
+              rawStatus == 'kedaluwarsa' ||
+              rawStatus == 'dibatalkan') {
             statusColor = AppColors.deleteRed;
-            statusLabel = 'Ditolak';
-            isPending = false;
+            statusLabel =
+                rawStatus == 'ditolak' ? 'Ditolak' : 'Gagal / Kedaluwarsa';
+          } else if (isLegacyPending) {
+            statusLabel = 'Menunggu Validasi';
           }
 
           return Card(
@@ -200,58 +174,124 @@ class _AdminPembayaranScreenState extends State<AdminPembayaranScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(color: AppColors.blue.withOpacity(0.1), borderRadius: BorderRadius.circular(20)),
-                        child: Text('$jenis #${item['id_pesanan']}', style: const TextStyle(color: AppColors.blue, fontWeight: FontWeight.bold, fontSize: 12)),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                            color: AppColors.blue.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(20)),
+                        child: Text('$jenis #${item['id_pesanan']}',
+                            style: const TextStyle(
+                                color: AppColors.blue,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12)),
                       ),
-                      Text(statusLabel, style: TextStyle(color: statusColor, fontWeight: FontWeight.bold, fontSize: 12)),
+                      Text(statusLabel,
+                          style: TextStyle(
+                              color: statusColor,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12)),
                     ],
                   ),
                   const Divider(height: 24),
-                  Text('Mitra: ${item['mitra']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                  if (item['nama_produsen'] != null && item['nama_produsen'].toString().isNotEmpty) ...[
+                  Text('Mitra: ${item['mitra']}',
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w600, fontSize: 14)),
+                  if (item['nama_produsen'] != null &&
+                      item['nama_produsen'].toString().isNotEmpty) ...[
                     const SizedBox(height: 4),
-                    Text('Produsen: ${item['nama_produsen']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                    Text('Produsen: ${item['nama_produsen']}',
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w600, fontSize: 14)),
                   ],
                   const SizedBox(height: 4),
-                  Text('Produk: ${item['produk']}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                  Text('Produk: ${item['produk']}',
+                      style: const TextStyle(
+                          color: AppColors.textSecondary, fontSize: 13)),
                   const SizedBox(height: 4),
-                  Text('Total Transfer: Rp ${_formatRp(item['total'])}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.successGreen)),
+                  Text('Total Bayar: Rp ${_formatRp(item['total'])}',
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          color: AppColors.successGreen)),
+                  if (metode.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text('Metode: ${metode.toUpperCase()} (Midtrans)',
+                        style: const TextStyle(
+                            color: AppColors.textSecondary, fontSize: 12)),
+                  ],
+                  if (orderId.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text('Order ID: $orderId',
+                        style: const TextStyle(
+                            color: AppColors.textSecondary, fontSize: 12)),
+                  ],
+                  if (dibayarPada != null &&
+                      dibayarPada.toString().isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text('Dibayar: ${_formatTgl(dibayarPada)}',
+                        style: const TextStyle(
+                            color: AppColors.textSecondary, fontSize: 12)),
+                  ],
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(Icons.calendar_today_outlined, size: 13, color: AppColors.iconGrey),
+                      const Icon(Icons.calendar_today_outlined,
+                          size: 13, color: AppColors.iconGrey),
                       const SizedBox(width: 6),
-                      Text('Dibuat: ${_formatTgl(item['tanggal_pembuatan'] ?? item['tanggal'])}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                      Text(
+                          'Dibuat: ${_formatTgl(item['tanggal_pembuatan'] ?? item['tanggal'])}',
+                          style: const TextStyle(
+                              color: AppColors.textSecondary, fontSize: 12)),
                     ],
                   ),
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      OutlinedButton.icon(
-                        onPressed: () => _lihatBuktiDialog(item['bukti'], buktiUrl: item['bukti_url']),
-                        icon: const Icon(Icons.receipt_long, size: 16),
-                        label: const Text('Lihat Bukti'),
-                        style: OutlinedButton.styleFrom(foregroundColor: AppColors.blue, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
-                      ),
+                      if (bukti.isNotEmpty)
+                        OutlinedButton.icon(
+                          onPressed: () => _lihatBuktiDialog(item['bukti'],
+                              buktiUrl: item['bukti_url']),
+                          icon: const Icon(Icons.receipt_long, size: 16),
+                          label: const Text('Lihat Bukti'),
+                          style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.blue,
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8))),
+                        ),
                       const Spacer(),
-                      
-                      if (isPending) ...[
+                      if (isLegacyPending) ...[
                         TextButton(
-                          onPressed: () => _validasi(item['id_pesanan'].toString(), item['jenis'], 'tolak'),
-                          child: const Text('Tolak', style: TextStyle(color: AppColors.deleteRed)),
+                          onPressed: () => _validasi(
+                              item['id_pesanan'].toString(),
+                              item['jenis'],
+                              'tolak'),
+                          child: const Text('Tolak',
+                              style: TextStyle(color: AppColors.deleteRed)),
                         ),
                         const SizedBox(width: 8),
                         ElevatedButton(
-                          onPressed: () => _validasi(item['id_pesanan'].toString(), item['jenis'], 'terima'),
-                          style: ElevatedButton.styleFrom(backgroundColor: AppColors.successGreen, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
-                          child: const Text('Validasi', style: TextStyle(color: Colors.white)),
+                          onPressed: () => _validasi(
+                              item['id_pesanan'].toString(),
+                              item['jenis'],
+                              'terima'),
+                          style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.successGreen,
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8))),
+                          child: const Text('Validasi',
+                              style: TextStyle(color: Colors.white)),
                         ),
                       ] else ...[
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(color: statusColor.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
-                          child: Text(statusLabel, style: TextStyle(color: statusColor, fontWeight: FontWeight.bold)),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                              color: statusColor.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(8)),
+                          child: Text(statusLabel,
+                              style: TextStyle(
+                                  color: statusColor,
+                                  fontWeight: FontWeight.bold)),
                         )
                       ]
                     ],
@@ -267,20 +307,31 @@ class _AdminPembayaranScreenState extends State<AdminPembayaranScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_errorMessage.isNotEmpty) {
-      return Center(child: Padding(padding: const EdgeInsets.all(24.0), child: Text(_errorMessage, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold), textAlign: TextAlign.center)));
-    }
-
-    if (_isLoading) return const Center(child: CircularProgressIndicator());
-
     return DefaultTabController(
       length: 2,
       child: Column(
         children: [
+          Row(
+            children: [
+              const SizedBox(width: 24),
+              const Text(
+                'Riwayat Pembayaran',
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+              ),
+              const Spacer(),
+              IconButton(
+                tooltip: 'Refresh pembayaran',
+                icon: const Icon(Icons.refresh),
+                onPressed: () => context.read<AdminProvider>().loadPembayaran(),
+              ),
+              const SizedBox(width: 12),
+            ],
+          ),
           Container(
             decoration: const BoxDecoration(
               color: AppColors.white,
-              border: Border(bottom: BorderSide(color: AppColors.borderCard, width: 0.5)),
+              border: Border(
+                  bottom: BorderSide(color: AppColors.borderCard, width: 0.5)),
             ),
             child: const TabBar(
               labelColor: AppColors.primary,

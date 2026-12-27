@@ -2,13 +2,12 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:typed_data';
 
 class MitraApiService {
   // FIX: Gunakan localhost agar tidak kena blokir CORS saat run di Chrome
-  static const String baseUrl      = 'http://192.168.1.16:8000/api/produsen';
-  static const String mitraBaseUrl = 'http://192.168.1.16:8000/api/mitra';
-  static const String adminBaseUrl = 'http://192.168.1.16:8000/api/admin';
+  static const String baseUrl = 'http://127.0.0.1:8000/api/produsen';
+  static const String mitraBaseUrl = 'http://127.0.0.1:8000/api/mitra';
+  static const String adminBaseUrl = 'http://127.0.0.1:8000/api/admin';
 
   // ── TOKEN PRODUSEN ─────────────────────────────────────────
   static Future<void> saveToken(String token) async {
@@ -29,8 +28,8 @@ class MitraApiService {
   static Future<Map<String, String>> _authHeaders() async {
     final token = await getToken();
     return {
-      'Accept':        'application/json',
-      'Content-Type':  'application/json',
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
       'Authorization': 'Bearer $token',
     };
   }
@@ -54,8 +53,8 @@ class MitraApiService {
   static Future<Map<String, String>> _mitraAuthHeaders() async {
     final token = await getMitraToken();
     return {
-      'Accept':        'application/json',
-      'Content-Type':  'application/json',
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
       'Authorization': 'Bearer $token',
     };
   }
@@ -79,8 +78,8 @@ class MitraApiService {
   static Future<Map<String, String>> _adminAuthHeaders() async {
     final token = await getAdminToken();
     return {
-      'Accept':        'application/json',
-      'Content-Type':  'application/json',
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
       'Authorization': 'Bearer $token',
     };
   }
@@ -96,11 +95,11 @@ class MitraApiService {
       final response = await http.post(
         Uri.parse('$adminBaseUrl/login'),
         headers: {
-          'Accept':       'application/json',
+          'Accept': 'application/json',
           'Content-Type': 'application/json',
         },
         body: jsonEncode({
-          'Username':   username,
+          'Username': username,
           'Kata_Sandi': password,
         }),
       );
@@ -111,8 +110,8 @@ class MitraApiService {
       return {
         'success': data['success'] ?? false,
         'message': data['message'] ?? '',
-        'token':   data['token'],
-        'data':    data['user'],
+        'token': data['token'],
+        'data': data['user'],
       };
     } catch (e) {
       return {'success': false, 'message': e.toString()};
@@ -126,7 +125,7 @@ class MitraApiService {
         await http.post(
           Uri.parse('$adminBaseUrl/logout'),
           headers: {
-            'Accept':        'application/json',
+            'Accept': 'application/json',
             'Authorization': 'Bearer $token',
           },
         );
@@ -178,18 +177,18 @@ class MitraApiService {
         headers: headers,
         body: jsonEncode({
           'Nama_Produsen': nama,
-          'Username':      username,
-          'Kata_Sandi':    password,
-          'No_HP':         noHp,
-          'Alamat':        alamat,
-          'Jenis_Usaha':   jenisUsaha,
+          'Username': username,
+          'Kata_Sandi': password,
+          'No_HP': noHp,
+          'Alamat': alamat,
+          'Jenis_Usaha': jenisUsaha,
         }),
       );
       final data = jsonDecode(response.body);
       return {
         'success': data['success'] ?? false,
         'message': data['message'] ?? '',
-        'data':    data['data'],
+        'data': data['data'],
       };
     } catch (e) {
       return {'success': false, 'message': e.toString()};
@@ -211,9 +210,9 @@ class MitraApiService {
         headers: headers,
         body: jsonEncode({
           'Nama_Produsen': nama,
-          'No_HP':         noHp,
-          'Alamat':        alamat,
-          'Jenis_Usaha':   jenisUsaha,
+          'No_HP': noHp,
+          'Alamat': alamat,
+          'Jenis_Usaha': jenisUsaha,
           if (password != null && password.isNotEmpty) 'Kata_Sandi': password,
         }),
       );
@@ -235,7 +234,10 @@ class MitraApiService {
         headers: headers,
       );
       final data = jsonDecode(response.body);
-      return {'success': data['success'] ?? false, 'message': data['message'] ?? ''};
+      return {
+        'success': data['success'] ?? false,
+        'message': data['message'] ?? ''
+      };
     } catch (e) {
       return {'success': false, 'message': e.toString()};
     }
@@ -263,7 +265,10 @@ class MitraApiService {
         headers: headers,
       );
       final data = jsonDecode(response.body);
-      return {'success': data['success'] ?? false, 'message': data['message'] ?? ''};
+      return {
+        'success': data['success'] ?? false,
+        'message': data['message'] ?? ''
+      };
     } catch (e) {
       return {'success': false, 'message': e.toString()};
     }
@@ -297,6 +302,40 @@ class MitraApiService {
     }
   }
 
+  static Future<Map<String, dynamic>> adminGetPembayaran() async {
+    try {
+      final headers = await _adminAuthHeaders();
+      final response = await http.get(
+        Uri.parse('$adminBaseUrl/pembayaran-pending'),
+        headers: headers,
+      );
+      final data = jsonDecode(response.body);
+      return {'success': data['success'] ?? false, 'data': data['data'] ?? []};
+    } catch (e) {
+      return {'success': false, 'data': [], 'message': e.toString()};
+    }
+  }
+
+  static Future<Map<String, dynamic>> adminValidasiPembayaran(
+    String id,
+    String jenis,
+    String action,
+  ) async {
+    try {
+      final response = await http.post(
+        Uri.parse('$adminBaseUrl/pembayaran/validasi/$jenis/$id'),
+        headers: await _adminAuthHeaders(),
+        body: jsonEncode({'action': action}),
+      );
+      final data = jsonDecode(response.body);
+      return {
+        'success': data['success'] ?? false,
+        'message': data['message'] ?? '',
+      };
+    } catch (e) {
+      return {'success': false, 'message': e.toString()};
+    }
+  }
 
   // ══════════════════════════════════════════════════════════
   //  PRODUSEN API CALLS
@@ -309,11 +348,11 @@ class MitraApiService {
       final response = await http.post(
         Uri.parse('$baseUrl/login'),
         headers: {
-          'Accept':       'application/json',
+          'Accept': 'application/json',
           'Content-Type': 'application/json',
         },
         body: jsonEncode({
-          'Username':   username,
+          'Username': username,
           'Kata_Sandi': password,
         }),
       );
@@ -324,8 +363,8 @@ class MitraApiService {
       return {
         'success': data['success'] ?? false,
         'message': data['message'] ?? '',
-        'token':   data['token'],
-        'data':    data['user'],
+        'token': data['token'],
+        'data': data['user'],
       };
     } catch (e) {
       return {'success': false, 'message': e.toString()};
@@ -339,7 +378,7 @@ class MitraApiService {
         await http.post(
           Uri.parse('$baseUrl/logout'),
           headers: {
-            'Accept':        'application/json',
+            'Accept': 'application/json',
             'Authorization': 'Bearer $token',
           },
         );
@@ -358,7 +397,7 @@ class MitraApiService {
       final data = jsonDecode(response.body);
       return {
         'success': data['success'] ?? false,
-        'data':    data['data'] ?? [],
+        'data': data['data'] ?? [],
       };
     } catch (e) {
       return {'success': false, 'data': [], 'message': e.toString()};
@@ -379,13 +418,13 @@ class MitraApiService {
       final uri = Uri.parse('$baseUrl/produk');
 
       final request = http.MultipartRequest('POST', uri)
-        ..headers['Accept']        = 'application/json'
+        ..headers['Accept'] = 'application/json'
         ..headers['Authorization'] = 'Bearer $token'
-        ..fields['Nama_Produk']    = namaProduk
-        ..fields['Jumlah_Stok']    = stok.toString()
+        ..fields['Nama_Produk'] = namaProduk
+        ..fields['Jumlah_Stok'] = stok.toString()
         ..fields['Harga_Produksi'] = hargaProduksi.toString()
         ..fields['Lokasi_Tangkap'] = lokasiTangkap ?? ''
-        ..fields['Catatan']        = catatan ?? '';
+        ..fields['Catatan'] = catatan ?? '';
 
       if (gambarBytes != null && gambarNama != null) {
         request.files.add(http.MultipartFile.fromBytes(
@@ -402,7 +441,7 @@ class MitraApiService {
       return {
         'success': data['success'] ?? false,
         'message': data['message'] ?? '',
-        'data':    data['data'],
+        'data': data['data'],
       };
     } catch (e) {
       return {'success': false, 'message': e.toString()};
@@ -424,14 +463,14 @@ class MitraApiService {
       final uri = Uri.parse('$baseUrl/produk/$id');
 
       final request = http.MultipartRequest('POST', uri)
-        ..headers['Accept']        = 'application/json'
+        ..headers['Accept'] = 'application/json'
         ..headers['Authorization'] = 'Bearer $token'
-        ..fields['_method']        = 'PUT'
-        ..fields['Nama_Produk']    = namaProduk
-        ..fields['Jumlah_Stok']    = stok.toString()
+        ..fields['_method'] = 'PUT'
+        ..fields['Nama_Produk'] = namaProduk
+        ..fields['Jumlah_Stok'] = stok.toString()
         ..fields['Harga_Produksi'] = hargaProduksi.toString()
         ..fields['Lokasi_Tangkap'] = lokasiTangkap ?? ''
-        ..fields['Catatan']        = catatan ?? '';
+        ..fields['Catatan'] = catatan ?? '';
 
       if (gambarBytes != null && gambarNama != null) {
         request.files.add(http.MultipartFile.fromBytes(
@@ -448,7 +487,7 @@ class MitraApiService {
       return {
         'success': data['success'] ?? false,
         'message': data['message'] ?? '',
-        'data':    data['data'],
+        'data': data['data'],
       };
     } catch (e) {
       return {'success': false, 'message': e.toString()};
@@ -482,7 +521,7 @@ class MitraApiService {
       final data = jsonDecode(response.body);
       return {
         'success': data['success'] ?? false,
-        'data':    data['data'] ?? [],
+        'data': data['data'] ?? [],
       };
     } catch (e) {
       return {'success': false, 'data': [], 'message': e.toString()};
@@ -527,13 +566,13 @@ class MitraApiService {
     try {
       final headers = await _authHeaders();
       final response = await http.get(
-        Uri.parse('$baseUrl/pesanan-masuk-aktif'), 
+        Uri.parse('$baseUrl/pesanan-masuk-aktif'),
         headers: headers,
       );
       final data = jsonDecode(response.body);
       return {
         'success': data['success'] ?? false,
-        'data':    data['data'] ?? [],
+        'data': data['data'] ?? [],
       };
     } catch (e) {
       return {'success': false, 'data': [], 'message': e.toString()};
@@ -596,7 +635,6 @@ class MitraApiService {
     }
   }
 
-
   // ══════════════════════════════════════════════════════════
   //  MITRA HILIR API CALLS
   // ══════════════════════════════════════════════════════════
@@ -608,11 +646,11 @@ class MitraApiService {
       final response = await http.post(
         Uri.parse('$mitraBaseUrl/login'),
         headers: {
-          'Accept':       'application/json',
+          'Accept': 'application/json',
           'Content-Type': 'application/json',
         },
         body: jsonEncode({
-          'Username':   username,
+          'Username': username,
           'Kata_Sandi': password,
         }),
       );
@@ -623,8 +661,8 @@ class MitraApiService {
       return {
         'success': data['success'] ?? false,
         'message': data['message'] ?? '',
-        'token':   data['token'],
-        'data':    data['user'],
+        'token': data['token'],
+        'data': data['user'],
       };
     } catch (e) {
       return {'success': false, 'message': e.toString()};
@@ -638,7 +676,7 @@ class MitraApiService {
         await http.post(
           Uri.parse('$mitraBaseUrl/logout'),
           headers: {
-            'Accept':        'application/json',
+            'Accept': 'application/json',
             'Authorization': 'Bearer $token',
           },
         );
@@ -652,21 +690,21 @@ class MitraApiService {
     required String email,
     required String password,
     String? noHp,
-    String? alamat, 
+    String? alamat,
   }) async {
     try {
       final response = await http.post(
         Uri.parse('$mitraBaseUrl/register'),
         headers: {
-          'Accept':       'application/json',
+          'Accept': 'application/json',
           'Content-Type': 'application/json',
         },
         body: jsonEncode({
           'Nama_Mitra': nama,
-          'Username':   email,
+          'Username': email,
           'Kata_Sandi': password,
-          'No_HP':      noHp ?? '',
-          'Alamat':     alamat ?? '',
+          'No_HP': noHp ?? '',
+          'Alamat': alamat ?? '',
         }),
       );
       final data = jsonDecode(response.body);
@@ -691,7 +729,7 @@ class MitraApiService {
         headers: headers,
         body: jsonEncode({
           'Nama_Mitra': nama,
-          'No_HP':      noHp,
+          'No_HP': noHp,
           if (passwordBaru != null && passwordBaru.isNotEmpty)
             'Kata_Sandi_Baru': passwordBaru,
         }),
@@ -700,7 +738,7 @@ class MitraApiService {
       return {
         'success': data['success'] ?? false,
         'message': data['message'] ?? '',
-        'user':    data['user'],
+        'user': data['user'],
       };
     } catch (e) {
       return {'success': false, 'message': e.toString()};
@@ -717,7 +755,7 @@ class MitraApiService {
       final data = jsonDecode(response.body);
       return {
         'success': data['success'] ?? false,
-        'data':    data['data'] ?? [],
+        'data': data['data'] ?? [],
       };
     } catch (e) {
       return {'success': false, 'data': [], 'message': e.toString()};
@@ -734,7 +772,7 @@ class MitraApiService {
       final data = jsonDecode(response.body);
       return {
         'success': data['success'] ?? false,
-        'data':    data['data'] ?? [],
+        'data': data['data'] ?? [],
       };
     } catch (e) {
       return {'success': false, 'data': [], 'message': e.toString()};
@@ -751,7 +789,7 @@ class MitraApiService {
       final data = jsonDecode(response.body);
       return {
         'success': data['success'] ?? false,
-        'data':    data['data'] ?? [],
+        'data': data['data'] ?? [],
       };
     } catch (e) {
       return {'success': false, 'data': [], 'message': e.toString()};
@@ -766,19 +804,19 @@ class MitraApiService {
     try {
       final headers = await _mitraAuthHeaders();
       final response = await http.post(
-        Uri.parse('$mitraBaseUrl/permintaan'), 
+        Uri.parse('$mitraBaseUrl/permintaan'),
         headers: headers,
         body: jsonEncode({
-          'Id_Produksi':    idProduksi, 
-          'Jumlah_Diminta': jumlah,     
-          'Catatan':        catatan ?? '',
+          'Id_Produksi': idProduksi,
+          'Jumlah_Diminta': jumlah,
+          'Catatan': catatan ?? '',
         }),
       );
       final data = jsonDecode(response.body);
       return {
         'success': data['success'] ?? false,
         'message': data['message'] ?? '',
-        'data':    data['data'],
+        'data': data['data'],
       };
     } catch (e) {
       return {'success': false, 'message': e.toString()};
@@ -790,53 +828,40 @@ class MitraApiService {
     required int jumlah,
     int? totalHarga,
     String? catatan,
-    Uint8List? imageBytes,
-    String? imageName,
     String? namaPemesan,
     String? noTelp,
     String? alamat,
   }) async {
     try {
-      final token = await getMitraToken() ?? '';
-      
-      var request = http.MultipartRequest('POST', Uri.parse('$mitraBaseUrl/transaksi'));
-      
-      request.headers.addAll({
-        'Authorization': 'Bearer $token',
-        'Accept': 'application/json',
-      });
-
-      request.fields['id_produksi'] = idProduksi;
-      request.fields['jumlah']      = jumlah.toString();
-      request.fields['total_harga'] = (totalHarga ?? 0).toString();
-      request.fields['catatan']     = catatan ?? '';
-      request.fields['nama_pemesan'] = namaPemesan ?? '';
-      request.fields['no_telp']      = noTelp ?? '';
-      request.fields['alamat']       = alamat ?? '';
-
-      if (imageBytes != null) {
-        request.files.add(http.MultipartFile.fromBytes(
-          'bukti_transfer',
-          imageBytes,
-          filename: imageName ?? 'bukti_transfer.jpg',
-        ));
-      }
-
-      var streamedResponse = await request.send();
-      var response = await http.Response.fromStream(streamedResponse);
+      final response = await http.post(
+        Uri.parse('$mitraBaseUrl/transaksi'),
+        headers: await _mitraAuthHeaders(),
+        body: jsonEncode({
+          'id_produksi': idProduksi,
+          'jumlah': jumlah,
+          'total_harga': totalHarga ?? 0,
+          'catatan': catatan ?? '',
+          'nama_pemesan': namaPemesan ?? '',
+          'no_telp': noTelp ?? '',
+          'alamat': alamat ?? '',
+        }),
+      );
       final data = jsonDecode(response.body);
-      
+
       return {
         'success': data['success'] ?? false,
         'message': data['message'] ?? '',
-        'data':    data['data'],
+        'order_id': data['order_id'],
+        'snap_url': data['snap_url'],
+        'snap_token': data['snap_token'],
       };
     } catch (e) {
-      return {'success': false, 'message': e.toString()};
+      return {'success': false, 'message': 'Gagal koneksi ke server: $e'};
     }
   }
 
-  static Future<Map<String, dynamic>> konfirmasiPesananSelesai(String id) async {
+  static Future<Map<String, dynamic>> konfirmasiPesananSelesai(
+      String id) async {
     try {
       final headers = await _mitraAuthHeaders();
       final response = await http.post(
@@ -852,7 +877,7 @@ class MitraApiService {
       return {'success': false, 'message': e.toString()};
     }
   }
-  
+
   static Future<Map<String, dynamic>> getMitraPesananAll() async {
     try {
       final response = await http.get(
@@ -865,40 +890,55 @@ class MitraApiService {
     }
   }
 
-  static Future<Map<String, dynamic>> bayarPermintaan(String id, {Uint8List? imageBytes, String? imageName, String? namaPemesan, String? noTelp, String? alamat, String? catatan}) async {
+  static Future<Map<String, dynamic>> bayarPermintaan(String id,
+      {String? namaPemesan,
+      String? noTelp,
+      String? alamat,
+      String? catatan}) async {
     try {
-      final token = await getMitraToken() ?? '';
-      
-      var request = http.MultipartRequest('POST', Uri.parse('$mitraBaseUrl/pembayaran/$id'));
-      
-      request.headers.addAll({
-        'Authorization': 'Bearer $token',
-        'Accept': 'application/json',
-      });
-
-      request.fields['nama_pemesan'] = namaPemesan ?? '';
-      request.fields['no_telp']      = noTelp ?? '';
-      request.fields['alamat']       = alamat ?? '';
-      request.fields['catatan']      = catatan ?? 'Pembayaran untuk permintaan';
-
-      if (imageBytes != null) {
-        request.files.add(http.MultipartFile.fromBytes(
-          'bukti_transfer',
-          imageBytes,
-          filename: imageName ?? 'bukti_transfer.jpg',
-        ));
-      }
-
-      var streamedResponse = await request.send();
-      var response = await http.Response.fromStream(streamedResponse);
+      final response = await http.post(
+        Uri.parse('$mitraBaseUrl/pembayaran/$id'),
+        headers: await _mitraAuthHeaders(),
+        body: jsonEncode({
+          'nama_pemesan': namaPemesan ?? '',
+          'no_telp': noTelp ?? '',
+          'alamat': alamat ?? '',
+          'catatan': catatan ?? 'Pembayaran untuk permintaan',
+        }),
+      );
       final data = jsonDecode(response.body);
-      
+
       return {
         'success': data['success'] ?? false,
         'message': data['message'] ?? '',
+        'order_id': data['order_id'] ?? id,
+        'snap_url': data['snap_url'],
+        'snap_token': data['snap_token'],
       };
     } catch (e) {
       return {'success': false, 'message': 'Gagal koneksi ke server: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> cekStatusPembayaran(
+      String orderId) async {
+    try {
+      final response = await http.post(
+        Uri.parse('$mitraBaseUrl/pembayaran/$orderId/cek-status'),
+        headers: await _mitraAuthHeaders(),
+      );
+      final data = jsonDecode(response.body);
+      return {
+        'success': data['success'] ?? false,
+        'status': data['status'] ?? 'menunggu',
+        'message': data['message'] ?? '',
+      };
+    } catch (e) {
+      return {
+        'success': false,
+        'status': 'menunggu',
+        'message': 'Gagal koneksi ke server: $e'
+      };
     }
   }
 
@@ -919,9 +959,9 @@ class MitraApiService {
         Uri.parse('$baseUrl/pencairan'),
         headers: headers,
         body: jsonEncode({
-          'jumlah_dana':           jumlahDana,
-          'nama_bank':             namaBank,
-          'no_rekening':           noRekening,
+          'jumlah_dana': jumlahDana,
+          'nama_bank': namaBank,
+          'no_rekening': noRekening,
           'nama_pemilik_rekening': namaPemilikRekening,
         }),
       );
@@ -929,7 +969,7 @@ class MitraApiService {
       return {
         'success': data['success'] ?? false,
         'message': data['message'] ?? '',
-        'data':    data['data'],
+        'data': data['data'],
       };
     } catch (e) {
       return {'success': false, 'message': e.toString()};
@@ -946,7 +986,7 @@ class MitraApiService {
       final data = jsonDecode(response.body);
       return {
         'success': data['success'] ?? false,
-        'data':    data['data'] ?? [],
+        'data': data['data'] ?? [],
       };
     } catch (e) {
       return {'success': false, 'data': [], 'message': e.toString()};
@@ -964,7 +1004,7 @@ class MitraApiService {
       final data = jsonDecode(response.body);
       return {
         'success': data['success'] ?? false,
-        'data':    data['data'] ?? [],
+        'data': data['data'] ?? [],
       };
     } catch (e) {
       return {'success': false, 'data': [], 'message': e.toString()};
@@ -982,7 +1022,7 @@ class MitraApiService {
         Uri.parse('$adminBaseUrl/pencairan/$idPencairan/proses'),
         headers: headers,
         body: jsonEncode({
-          'action':     action,
+          'action': action,
           'keterangan': keterangan ?? '',
         }),
       );
@@ -996,7 +1036,8 @@ class MitraApiService {
     }
   }
 
-  static Future<Map<String, dynamic>> adminSelesaikanPencairan(String idPencairan) async {
+  static Future<Map<String, dynamic>> adminSelesaikanPencairan(
+      String idPencairan) async {
     try {
       final headers = await _adminAuthHeaders();
       final response = await http.post(
@@ -1013,9 +1054,12 @@ class MitraApiService {
     }
   }
 
-  static Future<Map<String, dynamic>> forgotPassword(String email, {bool isProdusen = false}) async {
+  static Future<Map<String, dynamic>> forgotPassword(String email,
+      {bool isProdusen = false}) async {
     try {
-      final url = isProdusen ? '$baseUrl/forgot-password' : '$mitraBaseUrl/forgot-password';
+      final url = isProdusen
+          ? '$baseUrl/forgot-password'
+          : '$mitraBaseUrl/forgot-password';
       final response = await http.post(
         Uri.parse(url),
         headers: {'Accept': 'application/json'},
@@ -1025,16 +1069,20 @@ class MitraApiService {
       return {
         'success': data['success'] ?? false,
         'message': data['message'] ?? '',
-        'token':   data['token'] ?? '',
+        'token': data['token'] ?? '',
       };
     } catch (e) {
       return {'success': false, 'message': e.toString()};
     }
   }
 
-  static Future<Map<String, dynamic>> resetPassword(String email, String token, String password, {bool isProdusen = false}) async {
+  static Future<Map<String, dynamic>> resetPassword(
+      String email, String token, String password,
+      {bool isProdusen = false}) async {
     try {
-      final url = isProdusen ? '$baseUrl/reset-password' : '$mitraBaseUrl/reset-password';
+      final url = isProdusen
+          ? '$baseUrl/reset-password'
+          : '$mitraBaseUrl/reset-password';
       final response = await http.post(
         Uri.parse(url),
         headers: {'Accept': 'application/json'},
@@ -1060,10 +1108,47 @@ class MitraApiService {
       final data = jsonDecode(response.body);
       return {
         'success': data['success'] ?? false,
-        'data':    data['data'],
+        'data': data['data'],
       };
     } catch (e) {
       return {'success': false, 'message': e.toString()};
+    }
+  }
+
+  static Future<Map<String, dynamic>> tambahTracking({
+    required String idPesanan,
+    required String status,
+    String? keterangan,
+    String? namaKurir,
+    String? noResi,
+  }) async {
+    try {
+      final res = await http.post(
+        Uri.parse('$baseUrl/tracking/$idPesanan'),
+        headers: await _authHeaders(),
+        body: jsonEncode({
+          'status': status,
+          'keterangan': keterangan,
+          'nama_kurir': namaKurir,
+          'no_resi': noResi,
+        }),
+      );
+      return jsonDecode(res.body) as Map<String, dynamic>;
+    } catch (e) {
+      return {'success': false, 'message': 'Gagal terhubung ke server: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> getTracking(String idPesanan,
+      {required bool produsen}) async {
+    try {
+      final res = await http.get(
+        Uri.parse('${produsen ? baseUrl : mitraBaseUrl}/tracking/$idPesanan'),
+        headers: produsen ? await _authHeaders() : await _mitraAuthHeaders(),
+      );
+      return jsonDecode(res.body) as Map<String, dynamic>;
+    } catch (e) {
+      return {'success': false, 'message': 'Gagal terhubung ke server: $e'};
     }
   }
 }

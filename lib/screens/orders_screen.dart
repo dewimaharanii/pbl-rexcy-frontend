@@ -3,6 +3,7 @@ import '../theme/app_theme.dart';
 import '../widgets/app_logo.dart';
 import '../services/mitra_api_service.dart';
 import 'payment_screen.dart';
+import 'tracking_screen.dart';
 
 // ════════════════════════════════════════════════════════════
 //  HALAMAN PESANAN AKTIF
@@ -322,8 +323,29 @@ class _HistoryScreenState extends State<HistoryScreen>
           ],
 
           // Tombol konfirmasi hanya muncul jika status diproses
-          if (rawStatus == 'diproses' || rawStatus == 'proses') ...[
+                    if (rawStatus == 'diproses' || rawStatus == 'proses') ...[
             const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 40,
+              child: OutlinedButton.icon(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => TrackingScreen(idPesanan: id),
+                  ),
+                ),
+                icon: const Icon(Icons.local_shipping_outlined, size: 16),
+                label: const Text('Lacak Pengiriman',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.blue,
+                  side: const BorderSide(color: AppColors.blue),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
             SizedBox(
               width: double.infinity,
               height: 40,

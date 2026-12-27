@@ -5,6 +5,7 @@ class UserModel {
   String birthDate;
   String password;
   String role;
+  String alamat;
 
   // ← Field tambahan khusus produsen
   String namaUsaha;
@@ -21,6 +22,7 @@ class UserModel {
     this.birthDate = '',
     required this.password,
     this.role = 'mitra',
+    this.alamat = '',
     this.namaUsaha = '',
     this.jenisUsaha = '',
     this.alamatUsaha = '',
